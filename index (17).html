@@ -1,0 +1,2602 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
+<title>Infinite Estudante</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    height: 100%;
+    width: 100%;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #050814;
+    color: #f8fafc;
+    overflow: hidden;
+  }
+
+  @keyframes slideEntrada {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes animacaoImagemInicial {
+    0% { transform: scale(1) translate3d(0, 0, 0); }
+    50% { transform: scale(1.09) translate3d(-1.5%, -1%, 0); }
+    100% { transform: scale(1.03) translate3d(1%, 0.8%, 0); }
+  }
+
+  #barraContadorTopo {
+    position: fixed;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 80;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 13px;
+    border-radius: 999px;
+    background: rgba(11, 16, 32, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+    font-size: 0.74rem;
+    font-weight: 800;
+    color: #ffffff;
+    max-width: 96vw;
+    white-space: nowrap;
+  }
+  .btn-pill-pagar {
+    border: none;
+    border-radius: 999px;
+    padding: 4px 10px;
+    background: linear-gradient(135deg, #38bdf8, #22c55e);
+    color: #041018;
+    font-size: 0.7rem;
+    font-weight: 900;
+    cursor: pointer;
+  }
+
+  #bloqueioSemInternet {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    background: radial-gradient(circle at top, #131a2e, #050811 75%);
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 28px 20px;
+    gap: 14px;
+  }
+  #bloqueioSemInternet.ativo { display: flex; }
+  #bloqueioSemInternet h2 { font-size: 1.55rem; color: #f8fafc; }
+  #bloqueioSemInternet p { max-width: 520px; color: #cbd5e1; line-height: 1.6; font-size: 0.96rem; }
+
+  #telaBoasVindasNome {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 95;
+    background: radial-gradient(circle at top, #172554, #050814 78%);
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 20px 28px;
+  }
+  #telaBoasVindasNome.ativa { display: flex; }
+  .card-nome-completo {
+    width: 100%;
+    max-width: 640px;
+    background: rgba(13, 19, 38, 0.96);
+    border: 1px solid rgba(125, 211, 252, 0.35);
+    border-radius: 24px;
+    padding: 24px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.78);
+    animation: slideEntrada 0.35s ease-out;
+  }
+  .badge-convite-infinite {
+    display: inline-block;
+    align-self: flex-start;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.18);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    color: #7dd3fc;
+    font-size: 0.78rem;
+    font-weight: 800;
+  }
+  .card-nome-completo h1, .card-nome-completo h2 { font-size: 1.48rem; color: #ffffff; }
+  .card-nome-completo p { font-size: 0.93rem; color: #cbd5e1; line-height: 1.58; }
+  .input-nome-completo {
+    width: 100%;
+    padding: 13px 15px;
+    border-radius: 14px;
+    border: 1px solid rgba(168, 199, 250, 0.35);
+    background: #080c18;
+    color: #ffffff;
+    font-size: 1rem;
+    outline: none;
+  }
+
+  #telaPagamentoPayPay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    min-height: 100dvh;
+    width: 100%;
+    z-index: 105;
+    background: radial-gradient(circle at top, #101b38, #050814 78%);
+    backdrop-filter: blur(14px);
+    flex-direction: column;
+    overflow-y: auto;
+    padding: 48px 18px 48px;
+  }
+  #telaPagamentoPayPay.ativa { display: flex; }
+  .corpo-paypay {
+    width: 100%;
+    max-width: 920px;
+    min-height: calc(100dvh - 96px);
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 18px;
+  }
+  .topo-paypay-grande {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    background: rgba(15, 23, 42, 0.92);
+    border: 1px solid rgba(168, 199, 250, 0.25);
+    border-radius: 20px;
+    padding: 16px 18px;
+  }
+  .btn-voltar-tela-inicial-grande {
+    padding: 12px 20px;
+    border-radius: 999px;
+    border: 1px solid rgba(168, 199, 250, 0.45);
+    background: rgba(255, 255, 255, 0.08);
+    color: #f8fafc;
+    font-size: 0.88rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .caixa-pacote-paypay {
+    background: rgba(15, 23, 42, 0.95);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 22px;
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    animation: slideEntrada 0.3s ease-out;
+  }
+  .caixa-pacote-paypay h3 { color: #fde047; font-size: 1.15rem; }
+  .ficha-titular-paypay-africa {
+    background: rgba(8, 13, 26, 0.92);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: 16px;
+    padding: 16px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+  }
+  .dado-titular-item { display: flex; flex-direction: column; gap: 4px; }
+  .dado-titular-item span { font-size: 0.74rem; color: #94a3b8; font-weight: 700; text-transform: uppercase; }
+  .dado-titular-item strong { font-size: 0.96rem; color: #f8fafc; font-weight: 800; }
+  .link-paypay-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    color: #ffffff;
+    font-size: 0.94rem;
+    background: linear-gradient(135deg, rgba(14, 165, 233, 0.32), rgba(34, 197, 94, 0.28));
+    padding: 15px 18px;
+    border-radius: 14px;
+    border: 1px solid rgba(125, 211, 252, 0.48);
+    text-decoration: none;
+    font-weight: 800;
+    cursor: pointer;
+    text-align: left;
+  }
+  .aviso-ssl-evitado {
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(125, 211, 252, 0.38);
+    color: #e0f2fe;
+    font-size: 0.83rem;
+    line-height: 1.5;
+  }
+
+  #telaTransicaoUmSegundo {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 108;
+    background: radial-gradient(circle at center, #1e293b, #050811 80%);
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px;
+    gap: 12px;
+  }
+  #telaTransicaoUmSegundo.ativa { display: flex; }
+
+  #telaAbrirWhatsAppECodigo {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 110;
+    background: rgba(5, 8, 17, 0.98);
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 46px 18px 28px;
+    overflow-y: auto;
+  }
+  #telaAbrirWhatsAppECodigo.ativa { display: flex; }
+  .seletor-pacote-codigo {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+    width: 100%;
+  }
+  .btn-pacote-aba {
+    padding: 9px 15px;
+    border-radius: 999px;
+    border: 1px solid rgba(168, 199, 250, 0.35);
+    background: rgba(255, 255, 255, 0.06);
+    color: #e2e8f0;
+    font-size: 0.82rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .btn-pacote-aba.ativo {
+    background: linear-gradient(135deg, #38bdf8, #22c55e);
+    border-color: transparent;
+    color: #041018;
+  }
+  .btn-whatsapp-acao {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 13px 22px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #22c55e, #15803d);
+    color: #ffffff;
+    font-weight: 900;
+    font-size: 0.95rem;
+    text-decoration: none;
+    border: none;
+    cursor: pointer;
+  }
+  .input-codigo-whatsapp {
+    width: 100%;
+    max-width: 260px;
+    padding: 13px 16px;
+    border-radius: 14px;
+    border: 1px solid rgba(52, 211, 153, 0.45);
+    background: #090e1a;
+    color: #ffffff;
+    font-size: 1.2rem;
+    font-weight: 900;
+    letter-spacing: 5px;
+    text-align: center;
+    outline: none;
+  }
+
+  /* TELA INICIAL DE ANIMAÇÃO DE 45 IMAGENS — LIMPA, SEM NADA A TAPAR A IMAGEM */
+  #inicio {
+    display: none;
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100dvh;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    padding: 46px 20px calc(24px + env(safe-area-inset-bottom));
+    background: #050814;
+    overflow: hidden;
+    cursor: pointer;
+  }
+  #inicio.ativa { display: flex !important; }
+
+  .imagem-tela-cheia-inicio {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 0;
+    pointer-events: none;
+    animation: animacaoImagemInicial 15s ease-in-out infinite alternate;
+    transition: opacity 0.45s ease;
+  }
+  .veuzinho-tela-cheia {
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(to top, rgba(4, 7, 16, 0.72) 0%, rgba(4, 7, 16, 0.1) 45%, rgba(4, 7, 16, 0.04) 100%);
+    z-index: 1;
+    pointer-events: none;
+  }
+  .info-branca-limpa {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 960px;
+    text-align: center;
+    color: #ffffff;
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.95);
+    animation: slideEntrada 0.35s ease-out;
+    padding: 6px 8px;
+  }
+  .texto-info-branca {
+    font-size: clamp(1rem, 2.5vw, 1.35rem);
+    font-weight: 700;
+    line-height: 1.48;
+    color: #ffffff;
+  }
+  .toque-entrar-suave {
+    margin-top: 8px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.85);
+    letter-spacing: 0.3px;
+  }
+
+  /* TELA DE CHAT LIVRE COM ESTRELINHAS ANIMADAS */
+  #app {
+    display: none;
+    height: 100dvh;
+    width: 100%;
+    position: relative;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+    background: #050814;
+  }
+  #app.ativa { display: flex !important; }
+
+  #canvasFundo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+    display: block;
+    opacity: 0.95;
+  }
+  .veuzinho-fundo {
+    position: absolute;
+    inset: 0;
+    background: rgba(5, 9, 22, 0.24);
+    z-index: 1;
+    pointer-events: none;
+  }
+  .topo {
+    position: relative;
+    z-index: 10;
+    padding: 40px 14px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: rgba(9, 14, 28, 0.65);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(168, 199, 250, 0.12);
+  }
+  .btn-topo {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.08);
+    color: #e8eaed;
+    font-size: 1.2rem;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .status-topo {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .pilula-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.78);
+    border: 1px solid rgba(168, 199, 250, 0.28);
+    font-size: 0.74rem;
+    font-weight: 800;
+    color: #a8c7fa;
+  }
+  .bolinha { width: 7px; height: 7px; border-radius: 50%; background: #34d399; }
+
+  .centro-chat {
+    position: relative;
+    z-index: 5;
+    flex: 1;
+    width: 100%;
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 18px 16px 24px;
+    overflow-y: auto;
+    scroll-behavior: smooth;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .boas-vindas {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    text-align: center;
+    animation: slideEntrada 0.35s ease-out;
+  }
+  .boas-vindas h1 {
+    font-size: clamp(1.45rem, 3.4vw, 2.1rem);
+    font-weight: 800;
+    color: #f8fafc;
+    line-height: 1.3;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9);
+  }
+  .sub-aviso-inatividade { font-size: 0.84rem; color: #e2e8f0; opacity: 0.9; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9); }
+
+  .balao-usuario-subindo {
+    align-self: flex-end;
+    max-width: 85%;
+    background: rgba(56, 189, 248, 0.24);
+    border: 1px solid rgba(168, 199, 250, 0.35);
+    color: #f8fafc;
+    padding: 11px 17px;
+    border-radius: 20px 20px 6px 20px;
+    font-size: 0.96rem;
+    font-weight: 600;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
+  }
+  .balao-digitando {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid rgba(168, 199, 250, 0.28);
+    padding: 12px 17px;
+    border-radius: 18px 18px 18px 6px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #e8eaed;
+  }
+  .tres-pontinhos { display: inline-flex; gap: 4px; }
+  .tres-pontinhos span {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #38bdf8;
+    animation: pularPonto 1.2s infinite ease-in-out;
+  }
+  .tres-pontinhos span:nth-child(2) { animation-delay: 0.2s; background: #c084fc; }
+  .tres-pontinhos span:nth-child(3) { animation-delay: 0.4s; background: #34d399; }
+  @keyframes pularPonto {
+    0%, 80%, 100% { transform: scale(0.65); opacity: 0.45; }
+    40% { transform: scale(1.15); opacity: 1; }
+  }
+
+  /* LEITURA NATURAL SEM FUNDO FOSCO — LETRA SOLTA POR CIMA DO FUNDO */
+  .resposta-limpa-tela {
+    width: 100%;
+    min-height: 120dvh;
+    padding: 14px 6px 160px;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    backdrop-filter: none;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    animation: slideEntrada 0.25s ease-out;
+  }
+  .barra-topo-leitura {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+  }
+  .meta-leitura {
+    font-size: 0.9rem;
+    font-weight: 800;
+    color: #bae6fd;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+  }
+  .acoes-voz-grupo { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .btn-voz {
+    padding: 9px 16px;
+    border-radius: 999px;
+    border: none;
+    background: linear-gradient(90deg, #38bdf8, #a855f7);
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 0.84rem;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+  }
+  .btn-ver-mais {
+    padding: 9px 15px;
+    border-radius: 999px;
+    border: 1px solid rgba(52, 211, 153, 0.55);
+    background: rgba(16, 185, 129, 0.24);
+    color: #a7f3d0;
+    font-weight: 800;
+    font-size: 0.82rem;
+    cursor: pointer;
+  }
+  .btn-calado {
+    padding: 8px 13px;
+    border-radius: 999px;
+    border: 1px solid rgba(248, 113, 113, 0.55);
+    background: rgba(239, 68, 68, 0.25);
+    color: #fecaca;
+    font-weight: 800;
+    font-size: 0.79rem;
+    cursor: pointer;
+  }
+
+  .texto-puro-leitura {
+    white-space: pre-line;
+    line-height: 1.95;
+    font-size: 1.1rem;
+    font-weight: 500;
+    color: #ffffff;
+    padding-bottom: 24px;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.96), 0 0 2px rgba(0, 0, 0, 0.96);
+  }
+
+  .acoes-like {
+    display: flex;
+    gap: 10px;
+    padding-top: 12px;
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+    flex-wrap: wrap;
+  }
+  .btn-like {
+    padding: 9px 17px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    background: rgba(15, 23, 42, 0.55);
+    color: #ffffff;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-like.ativo { background: rgba(52, 211, 153, 0.34); color: #a7f3d0; }
+  .btn-like.ativo-neg { background: rgba(248, 113, 113, 0.34); color: #fecaca; }
+
+  .painel-voz-gemini {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 8px;
+    padding: 11px 15px;
+    border-radius: 22px;
+    background: rgba(15, 23, 42, 0.92);
+    border: 1px solid rgba(168, 199, 250, 0.25);
+  }
+  .painel-voz-gemini.ativo { display: flex; }
+  .texto-voz-gemini { flex: 1; font-size: 0.89rem; font-weight: 700; color: #e8eaed; }
+  .btn-parar-voz {
+    padding: 7px 13px;
+    border-radius: 999px;
+    border: none;
+    background: rgba(239, 68, 68, 0.22);
+    color: #fca5a5;
+    font-size: 0.79rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .rodape {
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 8px 14px calc(14px + env(safe-area-inset-bottom));
+  }
+  .barra-input {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(15, 23, 42, 0.88);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(168, 199, 250, 0.38);
+    border-radius: 999px;
+    padding: 7px 10px 7px 16px;
+  }
+  .input-perg {
+    flex: 1;
+    min-width: 0;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: #e8eaed;
+    font-size: 1rem;
+    padding: 6px 4px;
+  }
+  .input-perg::placeholder { color: #94a3b8; }
+  .btn-acao {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255, 255, 255, 0.08);
+    color: #e8eaed;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    font-size: 1rem;
+  }
+  .btn-acao.ouvindo { background: linear-gradient(135deg, #38bdf8, #a855f7); color: #fff; }
+  .btn-acao.gravando-audio { background: linear-gradient(135deg, #ef4444, #f59e0b); color: #fff; }
+  .btn-enviar { background: linear-gradient(135deg, #38bdf8, #a855f7); color: #ffffff; font-weight: 900; font-size: 1.05rem; }
+
+  #cfg, #telaGrafico {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 45;
+    background: radial-gradient(circle at top, #111c38, #060913 75%);
+    flex-direction: column;
+    overflow-y: auto;
+  }
+  #telaGrafico { z-index: 55; background: #060913; }
+  #cfg.ativa, #telaGrafico.ativa { display: flex; }
+  .topo-cfg {
+    padding: 40px 16px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(7, 11, 22, 0.86);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(168, 199, 250, 0.16);
+  }
+  .topo-cfg h2 { font-size: 1.15rem; color: #f8fafc; }
+  .corpo-cfg {
+    width: 100%;
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 16px 16px 46px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .bloco-cfg {
+    background: linear-gradient(160deg, rgba(15, 23, 42, 0.94), rgba(9, 14, 28, 0.96));
+    border: 1px solid rgba(168, 199, 250, 0.18);
+    border-radius: 20px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .bloco-cfg h3 { font-size: 1.02rem; color: #7dd3fc; }
+  .grade-opcoes { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 10px; }
+  .chip-cfg {
+    padding: 12px 14px;
+    border-radius: 15px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.04);
+    color: #f8fafc;
+    font-size: 0.86rem;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: left;
+  }
+  .chip-cfg small { display: block; font-size: 0.74rem; color: #94a3b8; margin-top: 4px; line-height: 1.35; font-weight: 500; }
+  .chip-cfg.ativo {
+    border-color: #34d399;
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.18), rgba(52, 211, 153, 0.2));
+    color: #a7f3d0;
+  }
+  .btn-abrir-grafico {
+    padding: 13px 17px;
+    border-radius: 14px;
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(168, 85, 247, 0.22));
+    color: #e0f2fe;
+    font-size: 0.89rem;
+    font-weight: 800;
+    cursor: pointer;
+    text-align: left;
+  }
+  .caixa-camera-leitor {
+    display: none;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px;
+    border-radius: 14px;
+    background: rgba(6, 10, 20, 0.9);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+  }
+  .caixa-camera-leitor.ativa { display: flex; }
+  .video-leitor-qr {
+    width: 100%;
+    max-height: 240px;
+    border-radius: 12px;
+    background: #02040a;
+    object-fit: cover;
+  }
+  .status-leitor-qr { font-size: 0.82rem; color: #bae6fd; line-height: 1.45; }
+  .lista-navs-caixa {
+    max-height: 480px;
+    overflow-y: auto;
+    background: rgba(6, 10, 20, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 14px;
+    padding: 14px;
+    font-size: 0.88rem;
+    color: #e2e8f0;
+    line-height: 1.72;
+    white-space: pre-line;
+  }
+  .grade-graficos-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+  .card-grafico-detalhe {
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.96), rgba(8, 13, 26, 0.98));
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    border-radius: 18px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .canvas-grafico-grande {
+    width: 100%;
+    height: 132px;
+    border-radius: 12px;
+    background: #050914;
+    border: 1px solid rgba(148, 163, 184, 0.14);
+    display: block;
+  }
+</style>
+</head>
+<body>
+
+<div id="barraContadorTopo">
+  <span id="textoContadorTopo">⏳ Teste grátis (6 dias): 5d 23h 59m 59s</span>
+  <button type="button" class="btn-pill-pagar" onclick="abrirTelaPagamentoPayPay()">PayPay AO África</button>
+</div>
+
+<section id="bloqueioSemInternet">
+  <div style="font-size:2.4rem;">🛜</div>
+  <h2>Este aplicativo só abre e funciona com internet</h2>
+  <p>Liga o Wi-Fi ou os dados móveis para abrir o Infinite Estudante e pesquisar na internet.</p>
+  <button type="button" class="btn-entrar-cores" onclick="verificarInternetObrigatoria()">Verificar Internet</button>
+</section>
+
+<section id="telaBoasVindasNome">
+  <div class="card-nome-completo">
+    <div class="badge-convite-infinite">✨ CONVITE DE BOAS-VINDAS • INFINITE ESTUDANTE</div>
+    <h1>Seja bem-vindo ao Infinite Estudante!</h1>
+    <p>
+      Temos um convite especial para ti: aproveita o teu período gratuito no <strong>Infinite Estudante</strong> com categorias de Matemática, Inglês, Francês, Língua Portuguesa, Gramática, Química, Física, Biologia, Empreendedorismo, História, Laboral, IVP, MC, MDC, Geografia, Ciência, Ciência da Natureza, Educação Musical, Educação Física, Informática, geradores inteligentes, bibliotecas escolares, dicionários e navegadores escolares.
+    </p>
+    <p>Escreve o teu <strong>nome completo</strong> para começarmos:</p>
+    <input type="text" id="inputNomeCompleto" class="input-nome-completo" placeholder="Escreve o teu nome completo..." autocomplete="name" onkeydown="if(event.key==='Enter') salvarNomeCompleto()">
+    <button type="button" class="btn-entrar-cores" style="padding:14px 28px;font-size:1rem;" onclick="salvarNomeCompleto()">Entrar no Infinite Estudante</button>
+  </div>
+</section>
+
+<!-- PAGAMENTO PAYPAY AO ÁFRICA DO ESTUDANTE -->
+<section id="telaPagamentoPayPay">
+  <div class="corpo-paypay">
+    <div style="display:flex;flex-direction:column;gap:14px;">
+      <div class="topo-paypay-grande">
+        <div>
+          <h2>🌍 PayPay AO África — Pagamento do Estudante</h2>
+          <p id="avisoEstadoPeriodoPagamento" style="font-size:0.86rem;color:#cbd5e1;margin-top:4px;">
+            Introduz o número <strong>962 058 613</strong> (Titular: <strong>Terencyo Jerônimo Ramos</strong>) para fazer a transferência no <strong>PayPay AO África</strong>.
+          </p>
+        </div>
+        <button type="button" class="btn-voltar-tela-inicial-grande" onclick="voltarParaTelaInicialDoApp()">← Voltar à Tela Inicial</button>
+      </div>
+
+      <div class="caixa-pacote-paypay">
+        <h3>💳 Dados para Transferência — PayPay AO África</h3>
+        <div class="ficha-titular-paypay-africa">
+          <div class="dado-titular-item">
+            <span>Titular PayPay AO África</span>
+            <strong>Terencyo Jerônimo Ramos</strong>
+          </div>
+          <div class="dado-titular-item">
+            <span>Número / Conta PayPay AO África</span>
+            <strong>962 058 613</strong>
+          </div>
+          <div class="dado-titular-item">
+            <span>Entity / Reference</span>
+            <strong>10116 • 962058613</strong>
+          </div>
+        </div>
+
+        <div class="aviso-ssl-evitado">
+          Como o servidor externo na porta <code>:18089</code> apresenta erro de SSL (<code>ERR_SSL_PROTOCOL_ERROR</code>) no Chrome, o app abre diretamente o fluxo do <strong>PayPay AO África</strong> com o teu número <strong>962058613</strong> para a pessoa transferir e confirmar o código.
+        </div>
+
+        <button type="button" class="link-paypay-box" onclick="direcionarPayPayAOAfrica(7, 'PayPay AO África Semanal')">
+          <span>🌍 PayPay AO África — Pacote Semanal (KZ 2000.00) • Nº: 962058613</span>
+          <span>→</span>
+        </button>
+
+        <button type="button" class="link-paypay-box" onclick="direcionarPayPayAOAfrica(30, 'PayPay AO África Mensal')">
+          <span>🌍 PayPay AO África — Pacote Mensal (KZ 7000.00) • Nº: 962058613</span>
+          <span>→</span>
+        </button>
+      </div>
+    </div>
+
+    <div style="display:flex;justify-content:center;padding-top:8px;">
+      <button type="button" class="btn-voltar-tela-inicial-grande" style="padding:14px 28px;" onclick="voltarParaTelaInicialDoApp()">← Voltar à Tela Inicial do Aplicativo</button>
+    </div>
+  </div>
+</section>
+
+<section id="telaTransicaoUmSegundo">
+  <div style="font-size:2.2rem;">🌍</div>
+  <h2>A direcionar para o PayPay AO África...</h2>
+  <p style="color:#cbd5e1;font-size:0.95rem;">Número de transferência: <strong>962 058 613</strong> • Terencyo Jerônimo Ramos</p>
+</section>
+
+<section id="telaAbrirWhatsAppECodigo">
+  <div class="card-nome-completo" style="text-align:center;align-items:center;">
+    <h2>🌍 PayPay AO África — Transferência & Código</h2>
+    <div class="seletor-pacote-codigo">
+      <button type="button" id="abaPacoteSemana" class="btn-pacote-aba ativo" onclick="selecionarPacoteCodigo(7)">Pacote Semanal (4 dígitos)</button>
+      <button type="button" id="abaPacoteMes" class="btn-pacote-aba" onclick="selecionarPacoteCodigo(30)">Pacote Mensal (6 dígitos)</button>
+    </div>
+    <p id="descricaoWhatsAppAcesso">
+      Transfere para o número <strong>962 058 613</strong> (<strong>Terencyo Jerônimo Ramos</strong>) no <strong>PayPay AO África</strong>, pede o código via WhatsApp e confirma aqui:
+    </p>
+
+    <label id="labelCampoCodigoPacote" for="campoCodigoEnviadoWhatsApp" style="font-size:0.88rem;font-weight:800;color:#a7f3d0;">Código de 4 dígitos (Pacote Semanal):</label>
+    <input type="text" id="campoCodigoEnviadoWhatsApp" class="input-codigo-whatsapp" placeholder="0000" maxlength="4" inputmode="numeric" autocomplete="off" onkeydown="if(event.key==='Enter') verificarCodigoDePagamento()">
+
+    <div style="display:flex;flex-direction:column;gap:10px;width:100%;max-width:340px;">
+      <a id="linkAbrirWhatsAppDireto" class="btn-whatsapp-acao" href="https://wa.me/244962058613" target="_blank" rel="noopener noreferrer">📲 Abrir WhatsApp (962058613)</a>
+      <button type="button" class="btn-voz" style="padding:13px 20px;font-size:0.95rem;" onclick="verificarCodigoDePagamento()">✅ Confirmar</button>
+    </div>
+
+    <div id="avisoCodigoWhatsApp" style="font-size:0.86rem;color:#fde047;min-height:24px;line-height:1.45;font-weight:700;"></div>
+    <button type="button" class="btn-voltar-tela-inicial-grande" onclick="voltarParaTelaInicialDoApp()">← Voltar à Tela Inicial</button>
+  </div>
+</section>
+
+<!-- TELA INICIAL DE ANIMAÇÃO DE 45 IMAGENS — LIMPA, SEM NADA A TAPAR A IMAGEM -->
+<section id="inicio" onclick="entrar()">
+  <img id="imagemTelaCheiaInicio" class="imagem-tela-cheia-inicio" src="https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=1600&q=90" alt="">
+  <div class="veuzinho-tela-cheia"></div>
+  <div class="info-branca-limpa">
+    <div class="texto-info-branca" id="textoInfoBrancaInicio">
+      Jogos online e competitivos: partidas rápidas, estratégia e diversão no telemóvel e no computador.
+    </div>
+    <div class="toque-entrar-suave">Toca no ecrã para entrar no Infinite Estudante</div>
+  </div>
+</section>
+
+<!-- TELA DE CHAT LIVRE COM ESTRELINHAS ANIMADAS E LEITURA SOLTA SEM FUNDO FOSCO -->
+<section id="app">
+  <canvas id="canvasFundo"></canvas>
+  <video id="videoFundoApp" autoplay muted loop playsinline style="display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.42;z-index:0;pointer-events:none;"></video>
+  <div class="veuzinho-fundo"></div>
+
+  <header class="topo">
+    <button type="button" class="btn-topo" onclick="voltarInicio()" title="Voltar ao início">☰</button>
+    <div class="status-topo">
+      <div class="pilula-status">
+        <span class="bolinha" id="bolinhaRede"></span>
+        <span id="txtRede">ONLINE</span>
+        <span id="txtPing">0ms</span>
+      </div>
+      <div class="pilula-status">
+        <span id="txtNavs">Infinite Estudante</span>
+      </div>
+    </div>
+    <button type="button" class="btn-topo" onclick="abrirCfg()" title="Configurações">⋮</button>
+  </header>
+
+  <main class="centro-chat" id="centroChat">
+    <div class="boas-vindas" id="boasVindas">
+      <h1 id="saudacao">Como é que estás? Onde é que vamos começar com a nossa pesquisa?</h1>
+      <p class="sub-aviso-inatividade" id="avisoRetornoAuto">Se não fizeres nenhuma pergunta no chat por 60s, volta automaticamente à tela inicial para iniciar novamente.</p>
+    </div>
+
+    <div id="balaoEnviado" class="balao-usuario-subindo" style="display:none;"></div>
+    <div id="balaoProcessando" class="balao-digitando" style="display:none;">
+      <div class="tres-pontinhos"><span></span><span></span><span></span></div>
+      <span id="textoProcessando">A preparar a resposta...</span>
+    </div>
+    <div id="respostaBox"></div>
+  </main>
+
+  <footer class="rodape" id="rodape">
+    <div class="painel-voz-gemini" id="painelVozGemini">
+      <div class="texto-voz-gemini" id="textoVozGemini">Ouvindo a tua voz...</div>
+      <button type="button" class="btn-parar-voz" onclick="pararMicrofone()">Parar</button>
+    </div>
+
+    <div class="barra-input">
+      <input type="text" id="pergunta" class="input-perg" placeholder="Pergunta qualquer tema, matéria, matemática, gramática, inglês ou francês..." autocomplete="off" onkeydown="if(event.key==='Enter') perguntar()">
+      <button type="button" class="btn-acao" id="btnMic" onclick="ouvirMicrofone()" title="Voz">🎙️</button>
+      <button type="button" class="btn-acao" id="btnAudioEnvio" onclick="alternarEnvioAudio()" title="Áudio">🎧</button>
+      <button type="button" class="btn-acao btn-enviar" onclick="perguntar()" title="Enviar">➤</button>
+    </div>
+  </footer>
+</section>
+
+<section id="cfg">
+  <div class="topo-cfg">
+    <h2>⚙️ Configurações — Infinite Estudante</h2>
+    <button type="button" class="btn-topo" onclick="fecharCfg()">✕</button>
+  </div>
+  <div class="corpo-cfg">
+    <div class="bloco-cfg">
+      <h3>🌍 Pagamento PayPay AO África do Estudante</h3>
+      <p style="font-size:0.86rem;color:#cbd5e1;line-height:1.55;">
+        • <strong>Titular:</strong> Terencyo Jerônimo Ramos • <strong>Conta / Nº PayPay AO África:</strong> 962 058 613<br>
+        • <strong>Entity:</strong> 10116 • <strong>Reference:</strong> 962058613 • WhatsApp: 962058613
+      </p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button type="button" class="btn-abrir-grafico" onclick="fecharCfg();direcionarPayPayAOAfrica(7, 'PayPay AO África Semanal')">🌍 Direcionar para PayPay AO África (962058613)</button>
+      </div>
+    </div>
+
+    <div class="bloco-cfg">
+      <h3>📸 Captura de Tela (Resumo) & Pasta da Memória do Telefone</h3>
+      <div class="grade-opcoes">
+        <button type="button" class="chip-cfg" onclick="capturarTelaEResumirMateria()">🖼️ Captura de Tela (Resumo)<small>Gera o resumo escolar da tela atual</small></button>
+        <button type="button" class="chip-cfg" onclick="acionarPastaMemoriaTelefone()">📁 Pasta da Memória do Telefone<small>Escolhe uma imagem de disciplina na memória</small></button>
+        <button type="button" class="chip-cfg" onclick="abrirCameraLeitorQR()">📷 Câmera ao Vivo<small>Captura imagem para detalhar disciplina</small></button>
+      </div>
+      <input type="file" id="inputImagemDisciplinaMemoria" accept="image/*" style="display:none;" onchange="processarImagemDisciplinaMemoria(event)">
+      <div class="caixa-camera-leitor" id="caixaCameraLeitor">
+        <video id="videoLeitorQR" class="video-leitor-qr" autoplay playsinline muted></video>
+        <div class="status-leitor-qr" id="statusLeitorQR">Câmera pronta...</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn-voz" onclick="capturarPrintDaCameraEResumir()">📸 Capturar e Detalhar Disciplina</button>
+          <button type="button" class="btn-parar-voz" onclick="fecharCameraLeitorQR()">Fechar Câmera</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="bloco-cfg">
+      <h3>📊 Gráfico do Sistema & Rede</h3>
+      <button type="button" class="btn-abrir-grafico" onclick="abrirTelaGrafico()">📈 Abrir Gráfico (Processador, CPU & Rede)</button>
+    </div>
+
+    <div class="bloco-cfg">
+      <h3>🧠 Geradores Inteligentes (Gramática, Matemática, Língua Portuguesa, Definições & Estados, Disciplinas, Classes & IA)</h3>
+      <div class="grade-opcoes" id="listaGeradoresInteligentesCfg"></div>
+    </div>
+
+    <div class="bloco-cfg">
+      <h3>🧭 Navegadores Escolares Online</h3>
+      <div class="grade-opcoes" id="listaNavegadoresWebCfg"></div>
+    </div>
+
+    <div class="bloco-cfg">
+      <h3>📚 Categorias & Disciplinas Escolares</h3>
+      <div class="grade-opcoes" id="listaGeradorDisciplinasCfg"></div>
+    </div>
+
+    <div class="bloco-cfg">
+      <h3>🎓 Classes Escolares (6.ª à 13.ª Classe)</h3>
+      <div class="grade-opcoes" id="listaClassesCfg"></div>
+    </div>
+
+    <div class="bloco-cfg">
+      <h3>📖 Bibliotecas Escolares Online & Dicionários Completos</h3>
+      <div class="grade-opcoes" id="listaBibliotecasCfg"></div>
+      <div class="grade-opcoes" id="listaDicionariosCfg"></div>
+    </div>
+
+    <div class="bloco-cfg">
+      <h3>⭐ Fundos Bonitinhos do Chat (Estrelinhas Animadas & Muito Mais)</h3>
+      <div class="grade-opcoes" id="listaFundos"></div>
+    </div>
+
+    <div class="bloco-cfg">
+      <h3>🌐 Idioma da Voz e Interface</h3>
+      <div class="grade-opcoes" id="listaIdiomas"></div>
+    </div>
+
+    <div class="bloco-cfg">
+      <h3>📋 Lista Geral de Categorias, Geradores, Bibliotecas, Dicionários e Navegadores</h3>
+      <div id="infoRadar" style="font-size:0.9rem;color:#cbd5e1;line-height:1.55;"></div>
+      <div class="lista-navs-caixa" id="listaNavsCaixa"></div>
+    </div>
+  </div>
+</section>
+
+<section id="telaGrafico">
+  <div class="topo-cfg">
+    <h2>📈 Gráfico — Processador, CPU & Rede</h2>
+    <button type="button" class="btn-topo" onclick="fecharTelaGrafico()">✕</button>
+  </div>
+  <div class="corpo-cfg">
+    <div class="bloco-cfg">
+      <h3>Estado da Ligação em Tempo Real</h3>
+      <div id="resumoEstadoGrafico" style="font-size:0.91rem;color:#e2e8f0;line-height:1.6;"></div>
+    </div>
+    <div class="grade-graficos-3">
+      <div class="card-grafico-detalhe">
+        <div style="display:flex;justify-content:space-between;font-size:0.86rem;font-weight:800;"><span>PROCESSADOR</span><span id="detValProc" style="color:#38bdf8;">38%</span></div>
+        <canvas id="canvasDetProc" class="canvas-grafico-grande" width="360" height="132"></canvas>
+      </div>
+      <div class="card-grafico-detalhe">
+        <div style="display:flex;justify-content:space-between;font-size:0.86rem;font-weight:800;"><span>CPU</span><span id="detValCpu" style="color:#c084fc;">42%</span></div>
+        <canvas id="canvasDetCpu" class="canvas-grafico-grande" width="360" height="132"></canvas>
+      </div>
+      <div class="card-grafico-detalhe">
+        <div style="display:flex;justify-content:space-between;font-size:0.86rem;font-weight:800;"><span>REDE</span><span id="detValNet" style="color:#22c55e;">ONLINE</span></div>
+        <canvas id="canvasDetNet" class="canvas-grafico-grande" width="360" height="132"></canvas>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+function escaparHTML(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+const CHAVE_NOME = "infinite_estudante_nome_v1";
+const CHAVE_INICIO_TESTE_6D = "infinite_estudante_inicio_teste_6d_v1";
+const CHAVE_FIM_PLANO_PAGO = "infinite_estudante_fim_plano_pago_v1";
+const CHAVE_HISTORICO_DISPOSITIVO = "infinite_estudante_historico_codigos_v1";
+const CHAVE_TENTATIVAS_ERRADAS = "infinite_estudante_tentativas_erradas_v1";
+const SEGUNDOS_INATIVIDADE_CHAT = 60;
+const NUMERO_WHATSAPP_TRABALHO = "244962058613";
+const DIAS_TESTE_GRATIS = 6;
+const DIAS_PLANO_SEMANA = 7;
+const DIAS_PLANO_MES = 30;
+
+const MSG_COD_JA_UTILIZADO = "Este código é inválido, porque esse código já foi utilizado.";
+const MSG_COD_ERRADO_1 = "O código que inseriste está errado, tenta novamente.";
+const MSG_COD_ERRADO_REPETIDO = "O código que introduziste está errado. Faz um novo pagamento.";
+
+const CODIGOS_SEMANA_4_DIGITOS_RAW = [
+  "0066", "7409", "0112", "7773", "0090", "7528", "0795", "0786", "2145", "0874",
+  "0853", "0796", "7700", "7023", "2545", "2021", "0266", "0890", "9696", "6969",
+  "3685", "0692", "3690", "7410", "2547", "0985", "3636", "0663", "2158", "1274",
+  "7211", "2143", "4251", "8585", "8786", "0246", "0842", "3687"
+];
+
+const CODIGOS_MES_6_DIGITOS_RAW = [
+  "123085", "078070", "089540", "023008", "321407", "900329", "087520", "963078",
+  "000889", "888639", "225440", "887750", "224458", "886607", "558092", "750550",
+  "216390", "087537", "523099", "033250", "085214", "125807", "367410", "097502",
+  "745030", "078236", "074241", "857433", "538611", "078456"
+];
+
+const CODIGOS_SEMANA_4_DIGITOS = Array.from(new Set(
+  CODIGOS_SEMANA_4_DIGITOS_RAW.map(c => String(c).trim()).filter(c => /^\d{4}$/.test(c))
+));
+
+const CODIGOS_MES_6_DIGITOS = Array.from(new Set(
+  CODIGOS_MES_6_DIGITOS_RAW.map(c => String(c).trim()).filter(c => /^\d{6}$/.test(c))
+));
+
+let nomeCompletoUsuario = localStorage.getItem(CHAVE_NOME) || "";
+let diasPlanoPendente = 7;
+let pacoteNomePendente = "PayPay AO África Semanal";
+let segundosSemPerguntaNoChat = 0;
+
+function obterPrimeiroNome(nomeCompleto) {
+  const limpo = String(nomeCompleto || "").trim();
+  if (!limpo) return "";
+  return limpo.split(/\s+/)[0];
+}
+
+function obterInicioTeste6DiasMs() {
+  let inicio = Number(localStorage.getItem(CHAVE_INICIO_TESTE_6D) || 0);
+  if (!inicio || Number.isNaN(inicio) || inicio > Date.now()) {
+    inicio = Date.now();
+    localStorage.setItem(CHAVE_INICIO_TESTE_6D, String(inicio));
+  }
+  return inicio;
+}
+
+function obterFimTeste6DiasMs() {
+  return obterInicioTeste6DiasMs() + DIAS_TESTE_GRATIS * 24 * 60 * 60 * 1000;
+}
+
+function obterFimPlanoPagoMs() {
+  return Number(localStorage.getItem(CHAVE_FIM_PLANO_PAGO) || 0);
+}
+
+function temAcessoAtivo() {
+  if (Date.now() < obterFimTeste6DiasMs()) return true;
+  if (Date.now() < obterFimPlanoPagoMs()) return true;
+  return false;
+}
+
+function periodoBloqueadoPorPrazo() {
+  return !temAcessoAtivo();
+}
+
+function obterHistoricoDispositivo() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(CHAVE_HISTORICO_DISPOSITIVO) || "{}");
+    return raw && typeof raw === "object" ? raw : {};
+  } catch { return {}; }
+}
+
+function salvarHistoricoDispositivo(hist) {
+  localStorage.setItem(CHAVE_HISTORICO_DISPOSITIVO, JSON.stringify(hist));
+}
+
+function obterTentativasErradas() {
+  return Number(localStorage.getItem(CHAVE_TENTATIVAS_ERRADAS) || 0);
+}
+
+function definirTentativasErradas(n) {
+  localStorage.setItem(CHAVE_TENTATIVAS_ERRADAS, String(Math.max(0, n)));
+}
+
+function codigoDentroDaJanelaDeRevalidacao(ultimoUsoMs, agoraMs) {
+  if (!ultimoUsoMs) return true;
+  const diasPassados = (agoraMs - ultimoUsoMs) / (24 * 60 * 60 * 1000);
+  const janela3Em3Meses = diasPassados >= 90 && diasPassados <= 97;
+  const janela5Em4Meses = diasPassados >= 150 && diasPassados <= 157;
+  return janela3Em3Meses || janela5Em4Meses;
+}
+
+function atualizarContadorSuperior() {
+  const el = document.getElementById("textoContadorTopo");
+  const agora = Date.now();
+  const fimPago = obterFimPlanoPagoMs();
+  const fimTeste = obterFimTeste6DiasMs();
+
+  if (agora < fimPago) {
+    const restMs = Math.max(0, fimPago - agora);
+    const totSeg = Math.floor(restMs / 1000);
+    const d = Math.floor(totSeg / 86400);
+    const h = Math.floor((totSeg % 86400) / 3600);
+    const m = Math.floor((totSeg % 3600) / 60);
+    const s = totSeg % 60;
+    if (el) el.textContent = `✅ Plano ativo: ${d}d ${String(h).padStart(2, "0")}h ${String(m).padStart(2, "0")}m ${String(s).padStart(2, "0")}s`;
+    return;
+  }
+
+  if (agora < fimTeste) {
+    const restMs = Math.max(0, fimTeste - agora);
+    const totSeg = Math.floor(restMs / 1000);
+    const d = Math.floor(totSeg / 86400);
+    const h = Math.floor((totSeg % 86400) / 3600);
+    const m = Math.floor((totSeg % 3600) / 60);
+    const s = totSeg % 60;
+    if (el) el.textContent = `⏳ Teste grátis (6 dias): ${d}d ${String(h).padStart(2, "0")}h ${String(m).padStart(2, "0")}m ${String(s).padStart(2, "0")}s`;
+    return;
+  }
+
+  if (el) el.textContent = `🔒 Prazo expirado — PayPay AO África`;
+  if (navigator.onLine && document.getElementById("app").classList.contains("ativa")) {
+    abrirTelaPagamentoPayPay();
+  }
+}
+
+setInterval(atualizarContadorSuperior, 1000);
+atualizarContadorSuperior();
+
+function verificarInternetObrigatoria() {
+  const online = Boolean(navigator.onLine);
+  const bloqueio = document.getElementById("bloqueioSemInternet");
+  if (!online) {
+    if (bloqueio) bloqueio.classList.add("ativo");
+    return false;
+  }
+  if (bloqueio) bloqueio.classList.remove("ativo");
+  return true;
+}
+
+window.addEventListener("online", () => {
+  verificarInternetObrigatoria();
+  checarRede();
+  if (periodoBloqueadoPorPrazo() && document.getElementById("app").classList.contains("ativa")) {
+    abrirTelaPagamentoPayPay();
+  }
+});
+window.addEventListener("offline", () => { verificarInternetObrigatoria(); checarRede(); });
+
+function salvarNomeCompleto() {
+  if (!verificarInternetObrigatoria()) return;
+  const inp = document.getElementById("inputNomeCompleto");
+  const nome = String(inp?.value || "").trim();
+  if (nome.length < 2) { if (inp) inp.focus(); return; }
+  nomeCompletoUsuario = nome;
+  localStorage.setItem(CHAVE_NOME, nome);
+  obterInicioTeste6DiasMs();
+  document.getElementById("telaBoasVindasNome").classList.remove("ativa");
+  document.getElementById("inicio").classList.add("ativa");
+  iniciarAnimacaoInicio();
+  atualizarSaudacaoComNome();
+}
+
+function atualizarSaudacaoComNome() {
+  const h1 = document.getElementById("saudacao");
+  const primeiroNome = obterPrimeiroNome(nomeCompletoUsuario);
+  if (h1) {
+    h1.textContent = primeiroNome
+      ? `${primeiroNome}, como é que estás? Onde é que vamos começar com a nossa pesquisa?`
+      : "Como é que estás? Onde é que vamos começar com a nossa pesquisa?";
+  }
+}
+
+function abrirTelaPagamentoPayPay() {
+  if (!verificarInternetObrigatoria()) return;
+  const avisoPeriodo = document.getElementById("avisoEstadoPeriodoPagamento");
+  if (avisoPeriodo) {
+    avisoPeriodo.textContent = periodoBloqueadoPorPrazo()
+      ? "O teu período gratuito terminou. Usa o PayPay AO África para o número 962 058 613."
+      : "Pagamento do estudante via PayPay AO África para o número 962 058 613 (Terencyo Jerônimo Ramos).";
+  }
+  document.getElementById("telaPagamentoPayPay").classList.add("ativa");
+}
+
+function voltarParaTelaInicialDoApp() {
+  document.getElementById("telaPagamentoPayPay").classList.remove("ativa");
+  document.getElementById("telaTransicaoUmSegundo").classList.remove("ativa");
+  document.getElementById("telaAbrirWhatsAppECodigo").classList.remove("ativa");
+  document.getElementById("app").classList.remove("ativa");
+  document.getElementById("cfg").classList.remove("ativa");
+  document.getElementById("inicio").classList.add("ativa");
+  iniciarAnimacaoInicio();
+}
+
+function selecionarPacoteCodigo(dias) {
+  const ehMes = dias === 30;
+  diasPlanoPendente = ehMes ? 30 : 7;
+  pacoteNomePendente = ehMes ? "PayPay AO África Mensal" : "PayPay AO África Semanal";
+
+  document.getElementById("abaPacoteSemana")?.classList.toggle("ativo", !ehMes);
+  document.getElementById("abaPacoteMes")?.classList.toggle("ativo", ehMes);
+
+  const qtdDigitos = ehMes ? 6 : 4;
+  const nomePacoteTxt = ehMes ? "Pacote Mensal (6 dígitos)" : "Pacote Semanal (4 dígitos)";
+
+  const labelEl = document.getElementById("labelCampoCodigoPacote");
+  if (labelEl) labelEl.textContent = `Código de ${qtdDigitos} dígitos (${ehMes ? "Pacote Mensal" : "Pacote Semanal"}):`;
+
+  const inputCod = document.getElementById("campoCodigoEnviadoWhatsApp");
+  if (inputCod) {
+    inputCod.value = "";
+    inputCod.maxLength = qtdDigitos;
+    inputCod.placeholder = ehMes ? "000000" : "0000";
+  }
+
+  const quem = nomeCompletoUsuario || "Estudante";
+  const msgWhatsApp = encodeURIComponent(
+    `Olá Terencyo Jerônimo Ramos, sou ${quem}. Fiz a transferência para o número 962058613 via PayPay AO África (${nomePacoteTxt}) no Infinite Estudante.`
+  );
+  const linkWa = document.getElementById("linkAbrirWhatsAppDireto");
+  if (linkWa) linkWa.href = `https://wa.me/${NUMERO_WHATSAPP_TRABALHO}?text=${msgWhatsApp}`;
+
+  const descEl = document.getElementById("descricaoWhatsAppAcesso");
+  if (descEl) {
+    descEl.innerHTML = `Pacote escolhido: <strong>${escaparHTML(nomePacoteTxt)}</strong>. Introduz o número <strong>962 058 613</strong> no <strong>PayPay AO África</strong>, pede o código via WhatsApp e clica em <strong>Confirmar</strong>:`;
+  }
+  const aviso = document.getElementById("avisoCodigoWhatsApp");
+  if (aviso) aviso.textContent = "";
+}
+
+function direcionarPayPayAOAfrica(dias, nomePacote) {
+  pacoteNomePendente = nomePacote || (dias === 30 ? "PayPay AO África Mensal" : "PayPay AO África Semanal");
+  selecionarPacoteCodigo(dias);
+  document.getElementById("telaPagamentoPayPay").classList.remove("ativa");
+  const trans = document.getElementById("telaTransicaoUmSegundo");
+  if (trans) trans.classList.add("ativa");
+  setTimeout(() => {
+    if (trans) trans.classList.remove("ativa");
+    document.getElementById("telaAbrirWhatsAppECodigo").classList.add("ativa");
+  }, 1000);
+}
+
+function verificarCodigoDePagamento() {
+  const ehMes = diasPlanoPendente === 30;
+  const qtdDigitos = ehMes ? 6 : 4;
+  const listaAutorizada = ehMes ? CODIGOS_MES_6_DIGITOS : CODIGOS_SEMANA_4_DIGITOS;
+  const digitado = String(document.getElementById("campoCodigoEnviadoWhatsApp").value || "").trim();
+  const aviso = document.getElementById("avisoCodigoWhatsApp");
+
+  const agora = Date.now();
+  const hist = obterHistoricoDispositivo();
+  const regAnterior = hist[digitado];
+
+  if (regAnterior) {
+    regAnterior.tentativasRepetidas = (regAnterior.tentativasRepetidas || 0) + 1;
+    const podeRevalidarAgora = codigoDentroDaJanelaDeRevalidacao(regAnterior.ultimoUsoMs, agora);
+    const aindaDentroDoPrazo = agora < (regAnterior.expiraEmMs || 0);
+
+    if (aindaDentroDoPrazo || !podeRevalidarAgora) {
+      salvarHistoricoDispositivo(hist);
+      aviso.textContent = MSG_COD_JA_UTILIZADO;
+      return;
+    }
+  }
+
+  if (!new RegExp(`^\\d{${qtdDigitos}}$`).test(digitado) || !listaAutorizada.includes(digitado)) {
+    const novaTentativa = obterTentativasErradas() + 1;
+    definirTentativasErradas(novaTentativa);
+    aviso.textContent = novaTentativa === 1 ? MSG_COD_ERRADO_1 : MSG_COD_ERRADO_REPETIDO;
+    return;
+  }
+
+  definirTentativasErradas(0);
+  const diasAtivacao = ehMes ? DIAS_PLANO_MES : DIAS_PLANO_SEMANA;
+  const novoFimMs = agora + diasAtivacao * 24 * 60 * 60 * 1000;
+
+  hist[digitado] = {
+    ultimoUsoMs: agora,
+    expiraEmMs: novoFimMs,
+    pacoteDias: diasAtivacao,
+    tentativasRepetidas: regAnterior ? regAnterior.tentativasRepetidas : 0
+  };
+  salvarHistoricoDispositivo(hist);
+  localStorage.setItem(CHAVE_FIM_PLANO_PAGO, String(novoFimMs));
+
+  atualizarContadorSuperior();
+  aviso.textContent = `✅ Pagamento confirmado (${pacoteNomePendente}). A entrar...`;
+  setTimeout(() => {
+    aviso.textContent = "";
+    document.getElementById("telaAbrirWhatsAppECodigo").classList.remove("ativa");
+    entrar();
+  }, 900);
+}
+
+function resetarContagemInatividadeChat() { segundosSemPerguntaNoChat = 0; }
+["click", "keydown", "touchstart", "scroll"].forEach(ev => {
+  document.addEventListener(ev, resetarContagemInatividadeChat, { passive: true });
+});
+
+setInterval(() => {
+  const appAberto = document.getElementById("app").classList.contains("ativa");
+  const cfgAberta = document.getElementById("cfg").classList.contains("ativa");
+  const pagAberta = document.getElementById("telaPagamentoPayPay").classList.contains("ativa");
+  const waAberta = document.getElementById("telaAbrirWhatsAppECodigo").classList.contains("ativa");
+  if (!appAberto || cfgAberta || pagAberta || waAberta || micAtivo || gravandoAudioAtivo) {
+    segundosSemPerguntaNoChat = 0;
+    return;
+  }
+  segundosSemPerguntaNoChat++;
+  const avisoEl = document.getElementById("avisoRetornoAuto");
+  const rest = Math.max(0, SEGUNDOS_INATIVIDADE_CHAT - segundosSemPerguntaNoChat);
+  if (avisoEl) avisoEl.textContent = `Sem pergunta no chat: volta automaticamente à tela inicial em ${rest}s para iniciar novamente.`;
+  if (segundosSemPerguntaNoChat >= SEGUNDOS_INATIVIDADE_CHAT) {
+    segundosSemPerguntaNoChat = 0;
+    voltarInicio();
+  }
+}, 1000);
+
+const IMAGEM_SEGURA_PADRAO = "https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=1600&q=90";
+
+/* 45 IMAGENS ANIMADAS NA TELA INICIAL (TROCAM A CADA 15 SEGUNDOS) */
+const IMAGENS_INICIAIS = [
+  { info: "Free Fire: Jogadores a competir no telefone em partidas rápidas com estratégia e movimentação.", img: "https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=1600&q=90" },
+  { info: "PUBG & Jogos no Computador: Jogadores no computador em batalhas táticas de alta precisão.", img: "https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=1600&q=90" },
+  { info: "Computadores e Informática: Setup gamer e laboratório de informática para jogos e programação.", img: "https://images.unsplash.com/photo-1587202372775-e229f172b9d7?auto=format&fit=crop&w=1600&q=90" },
+  { info: "Jogos no Telemóvel: Pessoal a jogar no telefone com controlos táteis e partidas online ao vivo.", img: "https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?auto=format&fit=crop&w=1600&q=90" },
+  { info: "Bibliotecas Escolares e Mundiais: Grandes salas de leitura, livros e pesquisa académica pelo mundo.", img: "https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=1600&q=90" },
+  { info: "Cultura e Leitura em Angola: Estudo, livros, história e conhecimento nas bibliotecas angolanas.", img: "https://images.unsplash.com/photo-1481627834876-b7833e8f5570?auto=format&fit=crop&w=1600&q=90" },
+  { info: "Minecraft: Construção criativa, blocos, exploração de mundos e sobrevivência online.", img: "https://images.unsplash.com/photo-1538481199705-c710c4e965fc?auto=format&fit=crop&w=1600&q=90" },
+  { info: "Blood Strike: Combates em ritmo intenso, reflexos rápidos e partidas em equipa.", img: "https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=1600&q=90" },
+  { info: "GTA & GTA 6: Mundo aberto, missões urbanas, veículos e novas experiências de jogo.", img: "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1600&q=90" },
+  { info: "Play Store & Google: Aplicativos, novos jogos lançados e pesquisa rápida na internet.", img: "https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=1600&q=90" },
+  { info: "Computadores e Hardware: Processadores, placas gráficas, monitores e sistemas de informática.", img: "https://images.unsplash.com/photo-1593640408182-31c70c8268f5?auto=format&fit=crop&w=1600&q=90" },
+  { info: "Pessoal a Jogar no Computador: Jogadores concentrados no teclado, rato e ecrã de alto desempenho.", img: "https://images.unsplash.com/photo-1542751110-97427bbecf20?auto=format&fit=crop&w=1600&q=90" },
+  { info: "Free Fire • Partidas no Telefone: Mobilidade, mira, gelo e trabalho em equipa nas arenas.", img: "https://images.unsplash.com/photo-1552820728-8b83bb6b773f?auto=format&fit=crop&w=1600&q=90" },
+  { info: "PUBG • Estratégia Online: Mapas abertos, tática de sobrevivência e decisões em equipa.", img: "https://images.unsplash.com/photo-1511882150382-421056c89033?auto=format&fit=crop&w=1600&q=90" },
+  { info: "Biblioteca Universitária Mundial: Estantes repletas de obras científicas, literárias e históricas.", img: "https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=1600&q=90" },
+  { info: "Estudo em Angola e África: Jovens estudantes, livros, ciência e educação em progresso.", img: "https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1600&q=90" },
+  { info: "Informática e Programação: Código, redes, lógica computacional e tecnologia digital.", img: "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=1600&q=90" },
+  { info: "Novos Jogos Online: Títulos modernos com modos multiplayer, eventos e atualizações.", img: "https://images.unsplash.com/photo-1560419015-7c427e8ae5ba?auto=format&fit=crop&w=1600&q=90" },
+  { info: "Minecraft • Criatividade: Mundos infinitos, arquitetura de blocos e aventuras.", img: "https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=1600&q=90" },
+  { info: "Blood Strike • Ação Rápida: Confrontos ágeis e partidas cheias de ritmo.", img: "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?auto=format&fit=crop&w=1600&q=90" },
+  { info: "GTA 6 • Mundo Aberto: Expectativa global, cenários detalhados e ação envolvente.", img: "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=1600&q=90" },
+  { info: "Biblioteca Clássica Mundial: Acervos históricos, literatura universal e salas de estudo.", img: "https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?auto=format&fit=crop&w=1600&q=90" },
+  { info: "Educação e Leitura em Angola: Foco nos estudos, gramática, matemática e ciências.", img: "https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=1600&q=90" },
+  { info: "Computadores de Escritório e Estudo: Ferramentas digitais para trabalhos, pesquisas e aulas.", img: "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1600&q=90" },
+  { info: "Jogar no Telefone: Diversão portátil com jogos online a qualquer hora.", img: "https://images.unsplash.com/photo-1526498460520-4c246339dccb?auto=format&fit=crop&w=1600&q=90" },
+  { info: "Jogar no Computador: Estações com iluminação, ecrãs amplos e partidas competitivas.", img: "https://images.unsplash.com/photo-1598550476439-6847785fcea6?auto=format&fit=crop&w=1600&q=90" },
+  { info: "Free Fire • Telemóvel: Combates dinâmicos, estratégia e superação em cada partida.", img: "https://images.unsplash.com/photo-1612287230202-1ff1d85d1bdf?auto=format&fit=crop&w=1600&q=90" },
+  { info: "PUBG • Batalha Tática: Coordenação com a equipa e leitura de cada movimento.", img: "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=1600&q=90" },
+  { info: "Bibliotecas Mundiais de Ciência: Conhecimento acumulado em física, química, biologia e história.", img: "https://images.unsplash.com/photo-1532187863486-abf9dbad1b69?auto=format&fit=crop&w=1600&q=90" },
+  { info: "Angola • Juventude e Futuro: Aprendizagem, tecnologia, leitura e crescimento.", img: "https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=1600&q=90" },
+  { info: "Informática e Redes: Conexão global, servidores, dados e navegação rápida.", img: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1600&q=90" },
+  { info: "Google e Play Store: Acesso fácil a aplicativos, jogos e respostas na internet.", img: "https://images.unsplash.com/photo-1488190211105-8b0e65b80b4e?auto=format&fit=crop&w=1600&q=90" },
+  { info: "Minecraft • Aventuras: Exploração de terrenos, recursos e criações incríveis.", img: "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1600&q=90" },
+  { info: "Blood Strike • Tiro Online: Ritmo acelerado, precisão e partidas competitivas.", img: "https://images.unsplash.com/photo-1535223289827-42f1e9919769?auto=format&fit=crop&w=1600&q=90" },
+  { info: "GTA • Exploração Urbana: Grandes cenários, missões variadas e liberdade de jogo.", img: "https://images.unsplash.com/photo-1508057198894-247b23fe5ade?auto=format&fit=crop&w=1600&q=90" },
+  { info: "GTA 6 • Próxima Geração: Detalhes visuais, atmosfera e evolução nos jogos de mundo aberto.", img: "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=1600&q=90" },
+  { info: "Biblioteca Moderna: Espaço de leitura, estudo silencioso e pesquisa profunda.", img: "https://images.unsplash.com/photo-1568667256549-094345857637?auto=format&fit=crop&w=1600&q=90" },
+  { info: "Computadores e Tecnologia: Equipamentos modernos que impulsionam o estudo e os jogos.", img: "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=1600&q=90" },
+  { info: "Jogos Online em Equipa: Comunicação, estratégia e competição amigável.", img: "https://images.unsplash.com/photo-1511379938547-c1f69419868d?auto=format&fit=crop&w=1600&q=90" },
+  { info: "Educação Musical e Arte: Ritmo, melodia, expressão criativa e cultura.", img: "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=1600&q=90" },
+  { info: "Educação Física e Movimento: Saúde, treino, coordenação e espírito de equipa.", img: "https://images.unsplash.com/photo-1461896836934-ffe607ba8211?auto=format&fit=crop&w=1600&q=90" },
+  { info: "Geografia e Natureza: Planeta Terra, paisagens, rios, montanhas e clima.", img: "https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=1600&q=90" },
+  { info: "História e Civilizações: Memória dos povos, conquistas e transformação humana.", img: "https://images.unsplash.com/photo-1461360370896-922624d12aa1?auto=format&fit=crop&w=1600&q=90" },
+  { info: "Informática e Sistemas: Lógica, algoritmos, computadores e internet.", img: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1600&q=90" },
+  { info: "Infinite Estudante: Todas as disciplinas, bibliotecas, jogos e pesquisas num só lugar.", img: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1600&q=90" }
+];
+
+let idxSlideInicio = 0;
+let intervaloTelaInicial = null;
+
+function mudarSlideTelaCheia() {
+  const total = IMAGENS_INICIAIS.length;
+  const item = IMAGENS_INICIAIS[idxSlideInicio % total];
+  if (!item) return;
+  const img = document.getElementById("imagemTelaCheiaInicio");
+  const infoEl = document.getElementById("textoInfoBrancaInicio");
+  if (infoEl) {
+    infoEl.style.animation = "none";
+    void infoEl.offsetWidth;
+    infoEl.style.animation = "slideEntrada 0.35s ease-out";
+    infoEl.textContent = item.info;
+  }
+  if (img) {
+    img.style.opacity = "0.75";
+    const testeImg = new Image();
+    testeImg.onload = () => {
+      img.src = item.img;
+      img.style.opacity = "1";
+    };
+    testeImg.onerror = () => {
+      img.src = IMAGEM_SEGURA_PADRAO;
+      img.style.opacity = "1";
+    };
+    testeImg.src = item.img;
+  }
+  idxSlideInicio++;
+}
+
+function iniciarAnimacaoInicio() {
+  if (intervaloTelaInicial) clearInterval(intervaloTelaInicial);
+  mudarSlideTelaCheia();
+  intervaloTelaInicial = setInterval(() => {
+    if (document.getElementById("inicio").classList.contains("ativa")) mudarSlideTelaCheia();
+  }, 15000);
+}
+
+const GERADORES_INTELIGENTES = [
+  { id: "gen-gramatica", nome: "Gerador Inteligente de Gramática", prompt: "Gerador inteligente de gramática: verbos, sintaxe, morfologia, pontuação, concordância, português, inglês e francês" },
+  { id: "gen-matematica", nome: "Gerador Inteligente de Matemática", prompt: "Gerador inteligente de matemática: raízes quadradas, equações, frações, MDC, MC, geometria e resolução passo a passo" },
+  { id: "gen-lingua-portuguesa", nome: "Gerador Inteligente de Língua Portuguesa", prompt: "Gerador inteligente de língua portuguesa: interpretação de textos, redação, figuras de estilo, gramática e ortografia" },
+  { id: "gen-definicoes-estados", nome: "Gerador de Definições & Estados", prompt: "A matéria: definição completa, estados físicos (sólido, líquido, gasoso, plasma), propriedades e transformações" },
+  { id: "gen-disciplinas", nome: "Gerador Inteligente de Disciplinas", prompt: "Gerador inteligente de disciplinas: Matemática, Química, Física, Biologia, Português, Gramática, Inglês, Francês, História, Geografia, Empreendedorismo, Laboral, IVP, EVP, Educação Musical, Educação Física, Informática, MC e MDC" },
+  { id: "gen-classes", nome: "Gerador Inteligente de Classes", prompt: "Gerador inteligente de classes escolares: organização de estudo da 6.ª à 13.ª classe" },
+  { id: "gen-exercicios-resumos", nome: "Gerador de Resumos & Provas", prompt: "Gerador de resumos escolares: pontos essenciais, definições claras e exemplos práticos" },
+  { id: "gen-ia", nome: "Gerador de IA para Respostas", prompt: "Gerador de IA para respostas: definição firme, estados e explicação completa do tema" }
+];
+
+const NAVEGADORES_ESCOLARES_WEB = [
+  { id: "nav-google", nome: "Navegador Escolar Geral Online", desc: "Pesquisa ampla na internet" },
+  { id: "nav-materia-ciencias", nome: "Navegador da Matéria, Química & Física", desc: "Estados da matéria, átomos e leis físicas" },
+  { id: "nav-mat", nome: "Navegador de Matemática & MDC Online", desc: "Raízes, cálculos, equações e MDC" },
+  { id: "nav-gram", nome: "Navegador de Gramática & Português Online", desc: "Verbos, sintaxe e língua portuguesa" },
+  { id: "nav-idiomas", nome: "Navegador Inglês & Francês Online", desc: "Gramática, traduções e significados" },
+  { id: "nav-bio-nat", nome: "Navegador Biologia & Natureza Online", desc: "Seres vivos, células e ecossistemas" },
+  { id: "nav-hum", nome: "Navegador História, Geografia & Empreendedorismo", desc: "História, geografia e negócios" },
+  { id: "nav-tec", nome: "Navegador Informática, Laboral & EVP Online", desc: "Computadores, sistemas e prática escolar" }
+];
+
+const BIBLIOTECAS_COMPLETAS = [
+  { id: "bib-lp", nome: "Biblioteca de Língua Portuguesa", desc: "Leitura, redação e textos" },
+  { id: "bib-gram", nome: "Biblioteca de Gramática", desc: "Classes de palavras e sintaxe" },
+  { id: "bib-mat", nome: "Biblioteca de Matemática", desc: "Álgebra, geometria e cálculo" },
+  { id: "bib-fis", nome: "Biblioteca de Física", desc: "Matéria, energia e leis físicas" },
+  { id: "bib-qui", nome: "Biblioteca de Química", desc: "Estados da matéria, elementos e reações" },
+  { id: "bib-bio", nome: "Biblioteca de Biologia", desc: "Seres vivos, células e ecologia" },
+  { id: "bib-mus", nome: "Biblioteca de Educação Musical", desc: "Ritmo, notas e música" },
+  { id: "bib-edf", nome: "Biblioteca de Educação Física", desc: "Saúde, desporto e movimento" },
+  { id: "bib-his", nome: "Biblioteca de História", desc: "Fatos históricos e civilizações" },
+  { id: "bib-geo", nome: "Biblioteca de Geografia", desc: "Terra, clima, relevo e mapas" },
+  { id: "bib-lab", nome: "Biblioteca Laboral & EVP", desc: "Trabalho prático e expressão visual" },
+  { id: "bib-info", nome: "Biblioteca de Informática & Computadores", desc: "Sistemas, lógica e computadores" }
+];
+
+const DICIONARIOS_COMPLETOS = [
+  { id: "dic-pt-en", nome: "Dicionário Português ↔ Inglês Online", desc: "Significados e traduções detalhadas" },
+  { id: "dic-fr", nome: "Dicionário de Francês Online", desc: "Palavras, verbos e expressões" },
+  { id: "dic-gram", nome: "Dicionário Gramatical & Sintático Online", desc: "Termos de gramática e sintaxe" },
+  { id: "dic-cientifico", nome: "Dicionário Científico & de Estados", desc: "Conceitos de matéria, física, química e biologia" },
+  { id: "dic-sinonimos", nome: "Dicionário de Sinónimos & Antónimos", desc: "Vocabulário preciso para redação" }
+];
+
+const GERADORES_DISCIPLINAS_LISTA = [
+  { nome: "Matemática", materia: "Matemática" },
+  { nome: "Inglês", materia: "Inglês" },
+  { nome: "Francês", materia: "Francês" },
+  { nome: "Língua Portuguesa", materia: "Língua Portuguesa" },
+  { nome: "Gramática", materia: "Gramática" },
+  { nome: "Química", materia: "Química" },
+  { nome: "Física", materia: "Física" },
+  { nome: "Biologia", materia: "Biologia" },
+  { nome: "Empreendedorismo", materia: "Empreendedorismo" },
+  { nome: "História", materia: "História" },
+  { nome: "Laboral", materia: "Laboral" },
+  { nome: "EVP", materia: "EVP" },
+  { nome: "IVP", materia: "IVP" },
+  { nome: "Educação Musical", materia: "Educação Musical" },
+  { nome: "Educação Física", materia: "Educação Física" },
+  { nome: "Informática", materia: "Informática" },
+  { nome: "MC", materia: "MC" },
+  { nome: "MDC", materia: "MDC" },
+  { nome: "Geografia", materia: "Geografia" },
+  { nome: "Ciência", materia: "Ciência" },
+  { nome: "Ciência da Natureza", materia: "Ciência da Natureza" }
+];
+
+const GRADE_CLASSES_6_A_13 = [
+  { classe: "6.ª Classe", ciclo: "Ciclo Base", disciplinas: ["Língua Portuguesa", "Gramática", "Matemática", "Ciência da Natureza", "História", "Geografia", "EVP", "IVP", "Laboral", "Educação Musical", "Educação Física", "MC"] },
+  { classe: "7.ª Classe", ciclo: "1.º Ciclo", disciplinas: ["Língua Portuguesa", "Gramática", "Matemática", "Química", "Física", "Biologia", "História", "Geografia", "Laboral", "EVP", "IVP", "Educação Musical", "Educação Física", "MC", "MDC"] },
+  { classe: "8.ª Classe", ciclo: "1.º Ciclo", disciplinas: ["Língua Portuguesa", "Gramática", "Matemática", "Inglês", "Francês", "Química", "Física", "Biologia", "História", "Geografia", "Laboral", "EVP", "IVP", "Educação Musical", "Educação Física", "Informática", "MC"] },
+  { classe: "9.ª Classe", ciclo: "1.º Ciclo", disciplinas: ["Língua Portuguesa", "Gramática", "Matemática", "Inglês", "Francês", "Química", "Física", "Biologia", "História", "Geografia", "Laboral", "EVP", "IVP", "Educação Musical", "Educação Física", "Informática", "MC"] },
+  { classe: "10.ª Classe", ciclo: "2.º Ciclo", disciplinas: ["Língua Portuguesa", "Gramática", "Matemática", "Inglês", "Francês", "Química", "Física", "Biologia", "História", "Geografia", "Empreendedorismo", "Informática"] },
+  { classe: "11.ª Classe", ciclo: "2.º Ciclo", disciplinas: ["Língua Portuguesa", "Gramática", "Matemática", "Inglês", "Francês", "Química", "Física", "Biologia", "História", "Geografia", "Empreendedorismo", "Informática"] },
+  { classe: "12.ª Classe", ciclo: "2.º Ciclo", disciplinas: ["Língua Portuguesa", "Gramática", "Matemática", "Inglês", "Francês", "Química", "Física", "Biologia", "Empreendedorismo", "Informática"] },
+  { classe: "13.ª Classe", ciclo: "Conclusão", disciplinas: ["Língua Portuguesa", "Gramática", "Matemática", "Inglês", "Francês", "Ciência", "Empreendedorismo", "Informática"] }
+];
+
+let classeEscolarAtiva = "10.ª Classe";
+let disciplinaAtiva = "Matemática";
+let navegadorWebAtivo = NAVEGADORES_ESCOLARES_WEB[0];
+let bibliotecaAtiva = BIBLIOTECAS_COMPLETAS[0];
+let dicionarioAtivo = DICIONARIOS_COMPLETOS[0];
+
+let ultimoTituloConsulta = "";
+let ultimoTemaAtual = "";
+let nivelDetalheExtra = 0;
+
+function cumprimentarAlegre() {
+  const primeiroNome = obterPrimeiroNome(nomeCompletoUsuario);
+  const saudacoes = primeiroNome
+    ? [
+        `Olá, ${primeiroNome}! Vamos direto ao ponto com uma definição firme, clara e completa:`,
+        `Oi, ${primeiroNome}! Aqui tens a definição completa, organizada e confiante sobre o assunto:`,
+        `Fala, ${primeiroNome}! Com toda a clareza e confiança, eis a explicação completa:`
+      ]
+    : [
+        "Olá! Vamos direto ao ponto com uma definição firme, clara e completa:",
+        "Aqui tens a definição completa, organizada e confiante sobre o assunto:",
+        "Com toda a clareza e confiança, eis a explicação completa:"
+      ];
+  const idx = (ultimoTemaAtual.length + (primeiroNome ? primeiroNome.length : 0)) % saudacoes.length;
+  return saudacoes[idx];
+}
+
+function normalizarTermo(s) {
+  return String(s || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^\w\s-]/g, " ")
+    .trim();
+}
+
+function extrairTemaLimpo(pergunta) {
+  return String(pergunta || "")
+    .replace(/^(o\s+que\s+(e|é|sao|são)|quem\s+(e|é|foi)|qual\s+(e|é)|me\s+fala\s+sobre|fala\s+sobre|explica\s+(o\s+que\s+(e|é)\s+|sobre\s+)?|define\s+|defina\s+|significado\s+(de\s+|da\s+|do\s+|em\s+ingles\s+de\s+|em\s+frances\s+de\s+)?|o\s+que\s+significa\s+)/i, "")
+    .replace(/\?+$/g, "")
+    .trim();
+}
+
+function ehPerguntaPorQueDeuIsso(pergunta) {
+  const n = normalizarTermo(pergunta);
+  return /^(por\s*que\s*(que\s*)?(deu|foi|ficou|chegou|aconteceu)|como\s+assim\s+deu|explica\s+por\s*que\s*deu)/.test(n);
+}
+
+function montarTextoDetalhado(titulo, paragrafos, passosOuExemplos) {
+  const cumprimento = cumprimentarAlegre();
+  const corpo = (paragrafos || []).filter(Boolean).join("\n\n");
+  const extras = (passosOuExemplos || []).filter(Boolean).join("\n\n");
+  return [
+    cumprimento,
+    "",
+    String(titulo || "").toUpperCase(),
+    "================================================================================",
+    corpo,
+    extras ? "\n" + extras : ""
+  ].filter(Boolean).join("\n");
+}
+
+function verificarThomasEdison(pergunta) {
+  const n = normalizarTermo(pergunta);
+  if (!n.includes("thomas edison") && !/\bedison\b/.test(n)) return null;
+
+  return {
+    titulo: "Thomas Alva Edison",
+    texto: montarTextoDetalhado(
+      "Thomas Alva Edison",
+      [
+        "Thomas Alva Edison foi um dos inventores, cientistas aplicados e empresários mais conhecidos e produtivos da história moderna. Ele não foi presidente nem rei, mas tornou-se um homem muito próspero e famoso pelo impacto industrial e quotidiano das suas invenções, liderando grandes laboratórios de pesquisa e empresas que deram origem a indústrias inteiras.",
+        "Ele nasceu em 11 de fevereiro de 1847, em Milan, no estado de Ohio, nos Estados Unidos da América, e cresceu em Port Huron, nos Estados Unidos. Desde criança demonstrava enorme curiosidade, fazia experiências em casa e lia bastante, embora tenha tido passagem curta pela escola formal e tenha recebido grande apoio educativo da mãe.",
+        "Thomas Edison morreu em 18 de outubro de 1931, em West Orange, no estado de Nova Jersey, nos Estados Unidos, aos 84 anos de idade.",
+        "Entre as suas invenções mais marcantes estão o fonógrafo (capaz de gravar e reproduzir sons), o aperfeiçoamento da lâmpada elétrica incandescente de uso prático e duradouro, sistemas de distribuição de energia elétrica e avanços ligados ao cinema e às comunicações."
+      ],
+      [
+        "SÍNTESE FIRME E CLARA:\n• Nascimento: 11 de fevereiro de 1847, em Milan, Ohio (EUA).\n• Falecimento: 18 de outubro de 1931, em West Orange, Nova Jersey (EUA), aos 84 anos.\n• Quem foi: Inventor e empreendedor industrial (não foi presidente).\n• Invenções principais: Fonógrafo, lâmpada elétrica prática e sistemas elétricos."
+      ]
+    )
+  };
+}
+
+function verificarGramaticaEIdiomas(pergunta) {
+  const p = String(pergunta || "").trim();
+  const n = normalizarTermo(p);
+
+  if (/\b(verbo|verbos)\b/.test(n)) {
+    return {
+      titulo: "Verbos na Gramática",
+      texto: montarTextoDetalhado(
+        "Verbos na Gramática",
+        [
+          "Na gramática, o verbo é a classe de palavras variável que expressa ação (correr, escrever, estudar), estado (ser, estar, ficar, parecer) ou fenómeno da natureza (chover, trovejar, amanhecer), situando o facto no tempo (passado/pretérito, presente ou futuro).",
+          "Os verbos flexionam-se em modo (indicativo, subjuntivo, imperativo), tempo, número (singular e plural), pessoa (1.ª, 2.ª e 3.ª) e voz (ativa, passiva e reflexiva). Na Língua Portuguesa, agrupam-se em três conjugações conforme a terminação do infinitivo: -ar (1.ª conjugação, como estudar), -er (2.ª conjugação, como ler) e -ir (3.ª conjugação, como partir), além do verbo pôr e seus derivados.",
+          "Além do verbo principal, existem os verbos auxiliares (ter, haver, ser, estar), que formam tempos compostos e locuções verbais, e as formas nominais: infinitivo (forma base, como cantar), gerúndio (ação em curso, como cantando) e particípio (ação concluída, como cantado).",
+          "Dominar os verbos é essencial para construir frases precisas, porque o verbo é o núcleo do predicado e organiza a ação ou o estado central da oração."
+        ],
+        [
+          "EXEMPLOS E REGRA DIRETA:\n• Ação: 'O estudante escreve um resumo.' (verbo: escreve).\n• Estado: 'Ele está confiante.' (verbo: está).\n• Fenómeno: 'Choveu bastante ontem.' (verbo: choveu).\n• Regra prática: Pergunta sempre 'O que faz?' ou 'Como está?' para identificar o verbo da frase."
+        ]
+      )
+    };
+  }
+
+  if (/\bsintatic/.test(n) || /\banalise\s*sintatica\b/.test(n)) {
+    return {
+      titulo: "Sintaxe e Palavra Sintática",
+      texto: montarTextoDetalhado(
+        "Sintaxe e Palavra Sintática",
+        [
+          "Na gramática, a sintaxe (ou análise/função sintática) é o ramo que estuda a organização das palavras dentro das orações e as relações que elas estabelecem entre si para formar sentidos precisos, como sujeito, predicado, objeto direto, objeto indireto, adjunto adverbial e complemento nominal.",
+          "Uma unidade ou palavra sintática corresponde ao papel funcional que um termo cumpre numa oração. A mesma palavra pertence a uma classe gramatical (morfologia) e exerce uma função específica dentro da estrutura da frase (sintaxe).",
+          "Compreender a sintaxe garante clareza na escrita, concordância verbal e nominal correta e interpretação segura de textos complexos."
+        ],
+        [
+          "EXEMPLO DIRETO:\n• Frase: 'A aluna leu o livro.'\n• 'A aluna' é o sujeito; 'leu o livro' é o predicado ('leu' = verbo transitivo direto; 'o livro' = objeto direto).\n• Distinção clara: Morfologia é a classe da palavra; sintaxe é a função dela na oração."
+        ]
+      )
+    };
+  }
+
+  if (/\binfinito\b/.test(n) || /\binfinitivo\b/.test(n)) {
+    return {
+      titulo: "Infinito e Infinitivo na Gramática",
+      texto: montarTextoDetalhado(
+        "Infinito e Infinitivo na Gramática",
+        [
+          "Na gramática, o termo técnico para a forma verbal base é o infinitivo (impessoal, como amar, viver, sorrir, ou pessoal, quando flexionado), que apresenta a ação ou o estado sem marcar tempo passado, presente ou futuro de forma isolada.",
+          "Já 'infinito' no sentido geral significa aquilo que não tem fim ou limite mensurável; na gramática, surge sobretudo na forma de 'infinitivo', designando o nome próprio do verbo.",
+          "O infinitivo pode atuar como verbo em locuções ('vou estudar agora') ou funcionar com valor nominal quando antecedido de determinante ('o estudar constante traz domínio')."
+        ],
+        [
+          "EXEMPLOS PRÁTICOS:\n• Infinitivo simples: 'Estudar todos os dias consolida o conhecimento.'\n• Locução verbal: 'Vamos resolver este exercício agora.'"
+        ]
+      )
+    };
+  }
+
+  const mTrad = p.match(/(?:o\s+que\s+significa|significado\s+de|traduz(?:ir)?|em\s+ingles|em\s+frances|em\s+portugues)\s+["']?([a-zA-ZÀ-ÿ\s'-]{1,50})["']?/i);
+  if (mTrad || /\b(ingles|frances|english|french|traducao|tradução|palavra)\b/.test(n)) {
+    const termoAlvo = (mTrad ? mTrad[1] : extrairTemaLimpo(p)).replace(/\b(em\s+ingles|em\s+frances|em\s+portugues|significa|o\s+que)\b/gi, "").trim() || p;
+    const lex = {
+      "house": { explic: "'House' em inglês significa 'casa' (e em francês corresponde a 'maison')." },
+      "casa": { explic: "'Casa' em português traduz-se por 'house' em inglês e 'maison' em francês." },
+      "water": { explic: "'Water' em inglês significa 'água' (em francês, 'eau')." },
+      "água": { explic: "'Água' em português traduz-se por 'water' em inglês e 'eau' em francês." },
+      "book": { explic: "'Book' em inglês significa 'livro' (em francês, 'livre')." },
+      "livro": { explic: "'Livro' em português traduz-se por 'book' em inglês e 'livre' em francês." },
+      "school": { explic: "'School' em inglês significa 'escola' (em francês, 'école')." },
+      "escola": { explic: "'Escola' em português traduz-se por 'school' em inglês e 'école' em francês." },
+      "love": { explic: "'Love' em inglês significa 'amor' (substantivo) ou 'amar' (verbo)." },
+      "friend": { explic: "'Friend' em inglês significa 'amigo' ou 'amiga'." },
+      "bonjour": { explic: "'Bonjour' é uma expressão em francês que significa 'bom dia' ou cumprimento cordial." }
+    };
+    const chaveL = normalizarTermo(termoAlvo);
+    const achadoLex = lex[chaveL];
+
+    return {
+      titulo: `Significado e Tradução: ${termoAlvo}`,
+      texto: montarTextoDetalhado(
+        `Significado e Tradução: ${termoAlvo}`,
+        [
+          achadoLex
+            ? achadoLex.explic
+            : `O termo '${termoAlvo}' tem o seu sentido definido pela função gramatical e pelo contexto da frase em Português, Inglês ou Francês. Para definir com exatidão, observa-se a classe da palavra (nome, verbo, adjetivo ou advérbio) e as palavras que a acompanham.`,
+          "Em Inglês e em Francês, um mesmo vocábulo pode apresentar sentidos diferentes conforme o contexto ou a expressão idiomática, além de existirem palavras semelhantes entre línguas com significados distintos.",
+          "Definir um termo com segurança exige identificá-lo na frase, verificar o idioma e aplicá-lo num exemplo real."
+        ],
+        [
+          `ESTUDO DIRETO (PT / EN / FR):\n• Termo analisado: '${termoAlvo}'.\n• Identifica a classe gramatical e usa-o numa frase completa para fixar o sentido.`
+        ]
+      )
+    };
+  }
+
+  return null;
+}
+
+function resolverMatematicaDetalhada(pergunta) {
+  const baixo = String(pergunta || "").toLowerCase().trim();
+  const mRaiz = baixo.match(/(?:raiz\s*quadrada\s*(?:de)?|sqrt|√)\s*(-?\d+(?:[.,]\d+)?)/);
+  if (mRaiz) {
+    const n = Number(mRaiz[1].replace(",", "."));
+    if (!Number.isFinite(n)) return null;
+    if (n < 0) {
+      return montarTextoDetalhado(
+        `Raiz quadrada de ${n}`,
+        [
+          `Não existe raiz quadrada real para ${n}.`,
+          "No conjunto dos números reais, o quadrado de qualquer número real é sempre maior ou igual a zero; portanto, nenhum número real multiplicado por si mesmo resulta num valor negativo."
+        ],
+        ["REGRA FUNDAMENTAL:\n• Todo número real elevado ao quadrado é ≥ 0, logo números negativos não têm raiz quadrada real."]
+      );
+    }
+    const r = Math.sqrt(n);
+    const rFmt = Number.isInteger(r) ? String(r) : String(Number(r.toFixed(8)));
+    const f = Math.floor(r);
+    const c = Math.ceil(r);
+
+    let fatoracaoTexto = "";
+    if (Number.isInteger(n) && n > 0) {
+      let temp = n;
+      const fatores = {};
+      for (let d = 2; d * d <= temp; d++) {
+        while (temp % d === 0) {
+          fatores[d] = (fatores[d] || 0) + 1;
+          temp = Math.floor(temp / d);
+        }
+      }
+      if (temp > 1) fatores[temp] = (fatores[temp] || 0) + 1;
+      const partesFat = Object.entries(fatores).map(([base, exp]) => `${base}^${exp}`).join(" × ");
+      fatoracaoTexto = `\n• Decomposição em fatores primos: ${n} = ${partesFat}.`;
+    }
+
+    return montarTextoDetalhado(
+      `Raiz quadrada de ${n} = ${rFmt}`,
+      [
+        `A raiz quadrada de ${n} é ${rFmt}.`,
+        `Definição e resolução: a raiz quadrada de um número não negativo n é o valor x ≥ 0 tal que x² = n. Aqui, ${rFmt} × ${rFmt} ≈ ${n}.`,
+        `Na prática, enquadramos ${n} entre os quadrados perfeitos vizinhos (${f}² = ${f * f} e ${c}² = ${c * c}) e refinamos até chegar a ${rFmt}.${fatoracaoTexto}`
+      ],
+      [
+        "PASSO A PASSO DIRETO:\n• 1. Enquadra o número entre dois quadrados perfeitos conhecidos.\n• 2. Aproxima o valor com precisão decimal.\n• 3. Confirma elevando o resultado ao quadrado.\n\nEXEMPLOS:\n• √144 = 12 (pois 12² = 144).\n• √225 = 15 (pois 15² = 225).\n• √2000 ≈ 44,72135955 (entre 44² = 1936 e 45² = 2025)."
+      ]
+    );
+  }
+
+  const expr = baixo
+    .replace(/,/g, ".")
+    .replace(/\b(mais|soma|somar)\b/g, "+")
+    .replace(/\b(menos|subtrair|subtracao|subtração)\b/g, "-")
+    .replace(/\b(vezes|multiplicar|multiplicacao|multiplicação|x)\b/g, "*")
+    .replace(/\b(dividido\s*por|a\s*dividir\s*por|dividir\s*por)\b/g, "/")
+    .replace(/[^0-9+\-*/().\s]/g, "")
+    .trim();
+
+  if (expr && /[+\-*/]/.test(expr) && /\d/.test(expr)) {
+    try {
+      const val = Function(`"use strict"; return (${expr});`)();
+      if (typeof val === "number" && Number.isFinite(val)) {
+        const resFmt = Number.isInteger(val) ? String(val) : String(Number(val.toFixed(8)));
+        const opVis = expr.replace(/\*/g, " × ").replace(/\//g, " ÷ ");
+        return montarTextoDetalhado(
+          `${opVis} = ${resFmt}`,
+          [
+            `O resultado exato da expressão ${opVis} é ${resFmt}.`,
+            `Resolução: aplicamos a ordem correta das operações matemáticas (parênteses, potências/raízes, multiplicações e divisões, e por fim adições e subtrações) até obter ${resFmt}.`
+          ],
+          ["REGRA DE OURO:\n• Respeita sempre a prioridade das operações e confere o cálculo no final."]
+        );
+      }
+    } catch {}
+  }
+
+  return null;
+}
+
+const CONHECIMENTO_GERAL_LONGO = {
+  "a materia": {
+    titulo: "A Matéria — Definição, Estados Físicos e Propriedades",
+    paragrafos: [
+      "A matéria é tudo aquilo que existe no universo físico, possui massa e ocupa lugar no espaço (possui volume). Tudo o que podes tocar, pesar, medir ou observar — como o ar que respiras, a água, o solo, os metais, as plantas, os corpos humanos e os planetas — é constituído por matéria.",
+      "Na Física e na Química, a matéria apresenta-se em diferentes estados físicos conforme a organização e a energia das suas partículas: estado sólido (forma e volume próprios, partículas fortemente ligadas, como o gelo ou o ferro), estado líquido (volume próprio e forma variável conforme o recipiente, partículas mais livres, como a água), estado gasoso (sem forma nem volume fixos, expande-se ocupando todo o espaço disponível, como o ar ou o vapor de água) e estado de plasma (gás ionizado com partículas carregadas, presente no Sol e nos relâmpagos).",
+      "A matéria possui propriedades gerais (comuns a toda matéria, como massa, volume, inércia, impenetrabilidade, elasticidade e compressibilidade) e propriedades específicas (características de cada substância, como densidade, ponto de fusão e ponto de ebulição). Além disso, pode sofrer transformações físicas (quando muda o estado ou a forma sem alterar a substância, como derreter gelo) e transformações químicas (quando novas substâncias se formam, como a ferrugem ou a combustão)."
+    ],
+    extras: [
+      "ESTADOS E TRANSFORMAÇÕES DA MATÉRIA:\n• Sólido → Líquido: Fusão | Líquido → Sólido: Solidificação.\n• Líquido → Gás: Vaporização (evaporação/ebulição) | Gás → Líquido: Condensação/Liquefação.\n• Sólido ↔ Gás: Sublimação.\n• Exemplos claros: Uma pedra (sólido), água num copo (líquido) e o ar atmosférico (mistura de gases) são matéria em estados distintos."
+    ]
+  },
+  "materia": {
+    titulo: "A Matéria — Definição, Estados Físicos e Propriedades",
+    paragrafos: [
+      "A matéria é tudo aquilo que existe no universo físico, possui massa e ocupa lugar no espaço (possui volume). Tudo o que podes tocar, pesar, medir ou observar — como o ar que respiras, a água, o solo, os metais, as plantas, os corpos humanos e os planetas — é constituído por matéria.",
+      "Na Física e na Química, a matéria apresenta-se em diferentes estados físicos conforme a organização e a energia das suas partículas: estado sólido (forma e volume próprios, partículas fortemente ligadas, como o gelo ou o ferro), estado líquido (volume próprio e forma variável conforme o recipiente, partículas mais livres, como a água), estado gasoso (sem forma nem volume fixos, expande-se ocupando todo o espaço disponível, como o ar ou o vapor de água) e estado de plasma (gás ionizado com partículas carregadas, presente no Sol e nos relâmpagos).",
+      "A matéria possui propriedades gerais (comuns a toda matéria, como massa, volume, inércia, impenetrabilidade, elasticidade e compressibilidade) e propriedades específicas (características de cada substância, como densidade, ponto de fusão e ponto de ebulição). Além disso, pode sofrer transformações físicas (quando muda o estado ou a forma sem alterar a substância, como derreter gelo) e transformações químicas (quando novas substâncias se formam, como a ferrugem ou a combustão)."
+    ],
+    extras: [
+      "ESTADOS E TRANSFORMAÇÕES DA MATÉRIA:\n• Sólido → Líquido: Fusão | Líquido → Sólido: Solidificação.\n• Líquido → Gás: Vaporização (evaporação/ebulição) | Gás → Líquido: Condensação/Liquefação.\n• Sólido ↔ Gás: Sublimação.\n• Exemplos claros: Uma pedra (sólido), água num copo (líquido) e o ar atmosférico (mistura de gases) são matéria em estados distintos."
+    ]
+  },
+  "natureza": {
+    titulo: "A Natureza — Definição, Dimensões e Equilíbrio",
+    paragrafos: [
+      "A natureza é o conjunto do mundo físico e biológico que existe e se transforma de modo natural no universo e na Terra — incluindo ecossistemas, florestas, rios, oceanos, relevo, clima, atmosfera, seres vivos e fenómenos naturais — sem criação artificial humana.",
+      "Na Ciência da Natureza, a natureza é estudada de forma integrada pela Biologia (seres vivos, células e relações ecológicas), pela Química (composição e transformações da matéria), pela Física (energia, movimento e leis naturais) e pela Geografia (espaço terrestre, relevo e clima).",
+      "Os sistemas naturais funcionam em interação contínua: o ciclo da água renova recursos hídricos, a fotossíntese sustenta cadeias alimentares e regula gases atmosféricos, e os ciclos biogeoquímicos mantêm o equilíbrio ambiental."
+    ],
+    extras: [
+      "PONTOS ESSENCIAIS:\n• Componentes naturais: abióticos (água, ar, luz, solo, temperatura) e bióticos (plantas, animais, fungos, microrganismos).\n• Princípio central: tudo na natureza está interligado e depende do equilíbrio dos seus ciclos."
+    ]
+  }
+};
+
+async function buscarRespostaCompleta(pergunta) {
+  const q = String(pergunta || "").trim();
+  const temaLimpo = extrairTemaLimpo(q) || q;
+
+  if (ehPerguntaPorQueDeuIsso(q)) {
+    const base = ultimoTemaAtual || "este resultado";
+    return montarTextoDetalhado(
+      `Justificação do Resultado (${base})`,
+      [
+        `O resultado obtido para '${base}' decorre da aplicação direta das regras, definições ou operações correspondentes aos dados iniciais apresentados.`,
+        `Em matemática, o valor final resulta da sequência correta de operações; nos temas científicos, gramaticais ou históricos, a conclusão apoia-se em conceitos estabelecidos, propriedades observáveis ou relações de causa e efeito.`
+      ],
+      [
+        "VERIFICAÇÃO DIRETA:\n• Confirma os dados de partida, aplica a definição ou regra exata do tema e testa com um exemplo simples."
+      ]
+    );
+  }
+
+  const edison = verificarThomasEdison(q);
+  if (edison) return edison.texto;
+
+  const gram = verificarGramaticaEIdiomas(q);
+  if (gram) return gram.texto;
+
+  const mat = resolverMatematicaDetalhada(q);
+  if (mat) return mat;
+
+  const norm = normalizarTermo(temaLimpo);
+  for (const [chave, obj] of Object.entries(CONHECIMENTO_GERAL_LONGO)) {
+    if (norm === chave || norm.includes(chave)) {
+      return montarTextoDetalhado(obj.titulo, obj.paragrafos, obj.extras);
+    }
+  }
+
+  if (navigator.onLine) {
+    const idiomasWiki = ["pt", "en", "fr"];
+    for (const langW of idiomasWiki) {
+      try {
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), 5000);
+        const url = `https://${langW}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(temaLimpo)}`;
+        const r = await fetch(url, { signal: ctrl.signal, headers: { "Accept": "application/json" } });
+        clearTimeout(t);
+        if (r.ok) {
+          const d = await r.json();
+          const ext = String(d?.extract || "").trim();
+          const tituloOficial = String(d?.title || temaLimpo);
+          if (ext && ext.length >= 25) {
+            return montarTextoDetalhado(
+              tituloOficial,
+              [
+                ext,
+                `Definição e enquadramento: ${tituloOficial} caracteriza-se pelo seu conceito fundamental, pelas condições ou estados em que se manifesta e pelo papel que desempenha na respectiva área de conhecimento.`,
+                `Aplicação prática e estudo: para dominar ${tituloOficial} com firmeza, identifica a definição central, distingue os seus estados, tipos ou etapas principais e aplica o conceito em exemplos concretos do dia a dia ou de exercícios escolares.`
+              ],
+              [
+                `RESUMO ESTRUTURADO DE ${tituloOficial.toUpperCase()}:\n• Conceito central: a ideia principal que define o tema com precisão.\n• Estados / classificações / etapas: como o tema se organiza ou se manifesta.\n• Aplicação: como reconhecer e usar o conceito na prática.`
+              ]
+            );
+          }
+        }
+      } catch {}
+    }
+  }
+
+  return montarTextoDetalhado(
+    temaLimpo,
+    [
+      `Definição completa: ${temaLimpo} é um conceito ou tema definido pelas suas características essenciais, pela sua função ou estrutura e pela forma como se manifesta no contexto em que ocorre.`,
+      `Estados, classificações e manifestações: conforme o âmbito (científico, linguístico, matemático, histórico, geográfico ou tecnológico), ${temaLimpo} pode apresentar diferentes estados, categorias ou fases que determinam o seu comportamento e a sua utilidade prática.`,
+      `Aplicação e domínio do tema: compreender ${temaLimpo} em bom estado de clareza significa saber defini-lo com precisão, identificar exemplos concretos e relacioná-lo com os princípios fundamentais da disciplina.`
+    ],
+    [
+      `ESTRUTURA DE ESTUDO PARA ${temaLimpo.toUpperCase()}:\n• 1. Definição exata: o que é e o que o distingue.\n• 2. Estados / tipos / etapas: como se apresenta ou se divide.\n• 3. Exemplos práticos: casos reais que ilustram o conceito.`
+    ]
+  );
+}
+
+const FUNDOS_CONVERSA = [
+  { id: "estrelinhas-animadas", nome: "⭐ Estrelinhas Animadas", desc: "Estrelas cintilantes e cadentes" },
+  { id: "ia-neural", nome: "✨ Rede & Estrelas", desc: "Constelações conectadas" },
+  { id: "ceu-noturno", nome: "🌌 Céu Noturno Profundo", desc: "Brilho estelar suave" },
+  { id: "aurora-boreal", nome: "🌠 Aurora & Estrelas", desc: "Faixas de luz e estrelas" },
+  { id: "oceano-estrelado", nome: "🌊 Oceano & Reflexos", desc: "Ondas suaves e pontos de luz" },
+  { id: "por-do-sol", nome: "🌅 Pôr do Sol Dourado", desc: "Tons quentes e partículas" },
+  { id: "laboratorio-azul", nome: "🔬 Ciência & Luz Azul", desc: "Ambiente calmo de estudo" },
+  { id: "esmeralda-sereno", nome: "🌿 Verde Sereno", desc: "Calma visual para leitura" },
+  { id: "video-curto-auto", nome: "🎬 Vídeo Animado", desc: "Vídeo de fundo" }
+];
+
+const VIDEOS_CURTOS_FUNDO = [
+  "https://assets.mixkit.co/videos/preview/mixkit-stars-in-space-background-1610-large.mp4",
+  "https://assets.mixkit.co/videos/preview/mixkit-green-leaves-in-the-wind-1221-large.mp4"
+];
+
+const IDIOMAS = [
+  { code: "pt-AO", nome: "PT (Angola)" },
+  { code: "pt-BR", nome: "PT (Brasil)" },
+  { code: "pt-PT", nome: "PT (Portugal)" },
+  { code: "en-US", nome: "English" },
+  { code: "fr-FR", nome: "Français" },
+  { code: "es-ES", nome: "Español" }
+];
+
+let fundoAtual = "estrelinhas-animadas";
+let langAtual = "pt-AO";
+let ultimoTexto = "";
+let reconhecimentoAtivo = null;
+let micAtivo = false;
+let gravandoAudioAtivo = false;
+let mediaRecorderRef = null;
+let chunksAudioGravado = [];
+let pingAtualMs = 24;
+let streamCameraQR = null;
+
+let serieProc = Array.from({ length: 40 }, (_, i) => 42 + Math.sin(i * 0.35) * 16);
+let serieCpu = Array.from({ length: 40 }, (_, i) => 48 + Math.cos(i * 0.3) * 15);
+let serieNet = Array.from({ length: 40 }, (_, i) => 84 + Math.sin(i * 0.25) * 9);
+
+function atualizarContadorNavs() {
+  const txtChat = document.getElementById("txtNavs");
+  if (txtChat) txtChat.textContent = ultimoTemaAtual || "Infinite Estudante";
+  const elInfo = document.getElementById("infoRadar");
+  if (elInfo) {
+    elInfo.textContent = `Classe: ${classeEscolarAtiva} • Disciplina: ${disciplinaAtiva} • Navegador: ${navegadorWebAtivo.nome}`;
+  }
+  const elLista = document.getElementById("listaNavsCaixa");
+  if (elLista) {
+    elLista.textContent = [
+      "CATEGORIAS E DISCIPLINAS:",
+      "Matemática, Inglês, Francês, Língua Portuguesa, Gramática, Química, Física, Biologia, Empreendedorismo, História, Laboral, EVP, IVP, Educação Musical, Educação Física, Informática, MC, MDC, Geografia, Ciência e Ciência da Natureza.",
+      "",
+      "GERADORES INTELIGENTES:",
+      ...GERADORES_INTELIGENTES.map(g => `• ${g.nome}`),
+      "",
+      "BIBLIOTECAS ESCOLARES ONLINE:",
+      ...BIBLIOTECAS_COMPLETAS.map(b => `• ${b.nome}`),
+      "",
+      "DICIONÁRIOS COMPLETOS:",
+      ...DICIONARIOS_COMPLETOS.map(d => `• ${d.nome}`),
+      "",
+      "NAVEGADORES ESCOLARES ONLINE:",
+      ...NAVEGADORES_ESCOLARES_WEB.map(n => `• ${n.nome}`),
+      "",
+      "CLASSES (6.ª À 13.ª):",
+      ...GRADE_CLASSES_6_A_13.map(c => `• ${c.classe}: ${c.disciplinas.join(", ")}`)
+    ].join("\n");
+  }
+}
+
+function abrirCfg() {
+  pararFala();
+  atualizarContadorNavs();
+
+  document.getElementById("listaGeradoresInteligentesCfg").innerHTML = GERADORES_INTELIGENTES.map(g => `
+    <button type="button" class="chip-cfg" onclick="fecharCfg();perguntar('${escaparHTML(g.prompt)}');">
+      ${escaparHTML(g.nome)}<small>Gerar agora no chat</small>
+    </button>
+  `).join("");
+
+  document.getElementById("listaNavegadoresWebCfg").innerHTML = NAVEGADORES_ESCOLARES_WEB.map(n => `
+    <button type="button" class="chip-cfg ${n.id === navegadorWebAtivo.id ? "ativo" : ""}" onclick="navegadorWebAtivo=NAVEGADORES_ESCOLARES_WEB.find(x=>x.id==='${n.id}');abrirCfg();">
+      ${escaparHTML(n.nome)}<small>${escaparHTML(n.desc)}</small>
+    </button>
+  `).join("");
+
+  document.getElementById("listaGeradorDisciplinasCfg").innerHTML = GERADORES_DISCIPLINAS_LISTA.map(g => `
+    <button type="button" class="chip-cfg ${g.materia === disciplinaAtiva ? "ativo" : ""}" onclick="disciplinaAtiva='${escaparHTML(g.materia)}';fecharCfg();perguntar('O que é ${escaparHTML(g.materia)}?');">
+      ${escaparHTML(g.nome)}<small>Abrir definição completa</small>
+    </button>
+  `).join("");
+
+  document.getElementById("listaClassesCfg").innerHTML = GRADE_CLASSES_6_A_13.map(c => `
+    <button type="button" class="chip-cfg ${c.classe === classeEscolarAtiva ? "ativo" : ""}" onclick="classeEscolarAtiva='${escaparHTML(c.classe)}';abrirCfg();">
+      ${escaparHTML(c.classe)}<small>${escaparHTML(c.ciclo)}</small>
+    </button>
+  `).join("");
+
+  document.getElementById("listaBibliotecasCfg").innerHTML = BIBLIOTECAS_COMPLETAS.map(b => `
+    <button type="button" class="chip-cfg ${b.id === bibliotecaAtiva.id ? "ativo" : ""}" onclick="bibliotecaAtiva=BIBLIOTECAS_COMPLETAS.find(x=>x.id==='${b.id}');fecharCfg();perguntar('${escaparHTML(b.nome)}: ${escaparHTML(b.desc)}');">
+      ${escaparHTML(b.nome)}<small>${escaparHTML(b.desc)}</small>
+    </button>
+  `).join("");
+
+  document.getElementById("listaDicionariosCfg").innerHTML = DICIONARIOS_COMPLETOS.map(d => `
+    <button type="button" class="chip-cfg ${d.id === dicionarioAtivo.id ? "ativo" : ""}" onclick="dicionarioAtivo=DICIONARIOS_COMPLETOS.find(x=>x.id==='${d.id}');fecharCfg();perguntar('${escaparHTML(d.nome)}: ${escaparHTML(d.desc)}');">
+      ${escaparHTML(d.nome)}<small>${escaparHTML(d.desc)}</small>
+    </button>
+  `).join("");
+
+  document.getElementById("listaFundos").innerHTML = FUNDOS_CONVERSA.map(f => `
+    <button type="button" class="chip-cfg ${f.id === fundoAtual ? "ativo" : ""}" onclick="fundoAtual='${f.id}';aplicarFundoVideo();abrirCfg();">
+      ${escaparHTML(f.nome)}<small>${escaparHTML(f.desc)}</small>
+    </button>
+  `).join("");
+
+  document.getElementById("listaIdiomas").innerHTML = IDIOMAS.map(l => `
+    <button type="button" class="chip-cfg ${l.code === langAtual ? "ativo" : ""}" onclick="pararFala();langAtual='${l.code}';abrirCfg();">
+      ${escaparHTML(l.nome)}
+    </button>
+  `).join("");
+
+  document.getElementById("cfg").classList.add("ativa");
+}
+
+function fecharCfg() {
+  fecharCameraLeitorQR();
+  document.getElementById("cfg").classList.remove("ativa");
+}
+
+function entrar() {
+  if (!verificarInternetObrigatoria()) return;
+  if (periodoBloqueadoPorPrazo()) {
+    direcionarPayPayAOAfrica(7, "PayPay AO África Semanal");
+    return;
+  }
+  pararFala();
+  pararMicrofone();
+  if (intervaloTelaInicial) clearInterval(intervaloTelaInicial);
+  document.getElementById("inicio").classList.remove("ativa");
+  document.getElementById("app").classList.add("ativa");
+  resetarContagemInatividadeChat();
+  atualizarSaudacaoComNome();
+  checarRede();
+  atualizarContadorNavs();
+  setTimeout(() => { try { document.getElementById("pergunta")?.focus(); } catch {} }, 120);
+}
+
+function voltarInicio() {
+  pararFala();
+  pararMicrofone();
+  fecharCameraLeitorQR();
+  document.getElementById("app").classList.remove("ativa");
+  document.getElementById("inicio").classList.add("ativa");
+  iniciarAnimacaoInicio();
+}
+
+function checarRede() {
+  const bolinha = document.getElementById("bolinhaRede");
+  const txtRede = document.getElementById("txtRede");
+  const txtPing = document.getElementById("txtPing");
+  if (!navigator.onLine) {
+    bolinha.style.background = "#ef4444";
+    txtRede.textContent = "OFF";
+    txtPing.textContent = "0ms";
+    pingAtualMs = 999;
+    return;
+  }
+  bolinha.style.background = "#34d399";
+  txtRede.textContent = "ONLINE";
+  pingAtualMs = Math.max(8, Math.min(85, Math.round(18 + Math.random() * 24)));
+  txtPing.textContent = pingAtualMs + "ms";
+}
+
+function aplicarFundoVideo() {
+  const vid = document.getElementById("videoFundoApp");
+  const canvas = document.getElementById("canvasFundo");
+  if (!vid) return;
+  if (fundoAtual === "video-curto-auto") {
+    vid.style.display = "block";
+    if (canvas) canvas.style.opacity = "0.25";
+    vid.src = VIDEOS_CURTOS_FUNDO[0];
+    vid.play().catch(() => {});
+  } else {
+    vid.pause();
+    vid.style.display = "none";
+    if (canvas) canvas.style.opacity = "0.95";
+  }
+}
+
+(function iniciarFundoEstrelinhasAnimadas() {
+  const canvas = document.getElementById("canvasFundo");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  const resize = () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; };
+  resize();
+  window.addEventListener("resize", resize);
+
+  const estrelas = Array.from({ length: 85 }, (_, i) => ({
+    xNorm: ((i * 73 + 19) % 100) / 100,
+    yNorm: ((i * 41 + 11) % 100) / 100,
+    raio: 1.1 + (i % 4) * 0.65,
+    fase: i * 0.63,
+    vel: 0.4 + (i % 6) * 0.12
+  }));
+
+  const temasFundo = {
+    "estrelinhas-animadas": { bg: "#050919", cor1: "255, 255, 255", cor2: "125, 211, 252" },
+    "ia-neural": { bg: "#070d21", cor1: "56, 189, 248", cor2: "192, 132, 252" },
+    "ceu-noturno": { bg: "#040612", cor1: "224, 231, 255", cor2: "165, 180, 252" },
+    "aurora-boreal": { bg: "#05141c", cor1: "52, 211, 153", cor2: "56, 189, 248" },
+    "oceano-estrelado": { bg: "#041224", cor1: "125, 211, 252", cor2: "45, 212, 191" },
+    "por-do-sol": { bg: "#1c0d18", cor1: "253, 224, 71", cor2: "251, 146, 60" },
+    "laboratorio-azul": { bg: "#071426", cor1: "96, 165, 250", cor2: "56, 189, 248" },
+    "esmeralda-sereno": { bg: "#061814", cor1: "110, 231, 183", cor2: "52, 211, 153" }
+  };
+
+  function desenharFundo(tempoMs) {
+    const w = canvas.width, h = canvas.height;
+    const cfgFundo = temasFundo[fundoAtual] || temasFundo["estrelinhas-animadas"];
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = cfgFundo.bg;
+    ctx.fillRect(0, 0, w, h);
+
+    const t = tempoMs * 0.002;
+    estrelas.forEach((st, idx) => {
+      const brilho = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(t * st.vel + st.fase));
+      const x = ((st.xNorm * w + Math.sin(t * 0.35 + st.fase) * 14) % w + w) % w;
+      const y = ((st.yNorm * h + t * st.vel * 5) % h + h) % h;
+      const rgb = idx % 3 === 0 ? cfgFundo.cor2 : cfgFundo.cor1;
+
+      ctx.beginPath();
+      ctx.fillStyle = `rgba(${rgb}, ${brilho.toFixed(2)})`;
+      ctx.arc(x, y, st.raio, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    requestAnimationFrame(desenharFundo);
+  }
+  requestAnimationFrame(desenharFundo);
+})();
+
+let falaIdAtual = 0;
+let filaFrasesVoz = [];
+
+function pararFala() {
+  falaIdAtual++;
+  filaFrasesVoz = [];
+  if ("speechSynthesis" in window) { try { window.speechSynthesis.cancel(); } catch {} }
+}
+
+function pararMicrofone() {
+  micAtivo = false;
+  document.getElementById("painelVozGemini")?.classList.remove("ativo");
+  document.getElementById("btnMic")?.classList.remove("ouvindo");
+  if (reconhecimentoAtivo) { try { reconhecimentoAtivo.stop(); } catch {} reconhecimentoAtivo = null; }
+}
+
+function ouvirMicrofone() {
+  if (!verificarInternetObrigatoria()) return;
+  if (periodoBloqueadoPorPrazo()) { direcionarPayPayAOAfrica(7, "PayPay AO África Semanal"); return; }
+  resetarContagemInatividadeChat();
+  pararFala();
+  if (micAtivo) { pararMicrofone(); return; }
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  micAtivo = true;
+  document.getElementById("painelVozGemini")?.classList.add("ativo");
+  document.getElementById("textoVozGemini").textContent = "A ouvir a tua voz...";
+  document.getElementById("btnMic")?.classList.add("ouvindo");
+  if (!SR) return;
+  const rec = new SR();
+  reconhecimentoAtivo = rec;
+  rec.lang = langAtual;
+  rec.interimResults = true;
+  rec.onresult = (ev) => {
+    let trans = "";
+    let finalOk = false;
+    for (let i = ev.resultIndex; i < ev.results.length; i++) {
+      trans += ev.results[i][0].transcript;
+      if (ev.results[i].isFinal) finalOk = true;
+    }
+    const inp = document.getElementById("pergunta");
+    if (inp && trans.trim()) inp.value = trans.trim();
+    if (finalOk && trans.trim()) {
+      pararMicrofone();
+      perguntar(trans.trim());
+    }
+  };
+  rec.onerror = pararMicrofone;
+  rec.onend = pararMicrofone;
+  try { rec.start(); } catch { pararMicrofone(); }
+}
+
+async function alternarEnvioAudio() {
+  if (!verificarInternetObrigatoria()) return;
+  if (periodoBloqueadoPorPrazo()) { direcionarPayPayAOAfrica(7, "PayPay AO África Semanal"); return; }
+  resetarContagemInatividadeChat();
+  pararFala();
+
+  const btnAudio = document.getElementById("btnAudioEnvio");
+  if (gravandoAudioAtivo) {
+    gravandoAudioAtivo = false;
+    btnAudio?.classList.remove("gravando-audio");
+    document.getElementById("painelVozGemini")?.classList.remove("ativo");
+    if (mediaRecorderRef && mediaRecorderRef.state !== "inactive") {
+      try { mediaRecorderRef.stop(); } catch {}
+    }
+    return;
+  }
+
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!navigator.mediaDevices?.getUserMedia && !SR) {
+    perguntar(document.getElementById("pergunta")?.value || "A matéria");
+    return;
+  }
+
+  gravandoAudioAtivo = true;
+  chunksAudioGravado = [];
+  btnAudio?.classList.add("gravando-audio");
+  document.getElementById("painelVozGemini")?.classList.add("ativo");
+  document.getElementById("textoVozGemini").textContent = "A gravar áudio... clica em 🎧 para enviar.";
+
+  let textoReconhecido = "";
+  let recLocal = null;
+  if (SR) {
+    recLocal = new SR();
+    recLocal.lang = langAtual;
+    recLocal.continuous = true;
+    recLocal.interimResults = true;
+    recLocal.onresult = (ev) => {
+      let t = "";
+      for (let i = 0; i < ev.results.length; i++) t += ev.results[i][0].transcript + " ";
+      textoReconhecido = t.trim();
+      if (textoReconhecido) {
+        document.getElementById("textoVozGemini").textContent = `Áudio: "${textoReconhecido}"`;
+      }
+    };
+    try { recLocal.start(); } catch {}
+  }
+
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const mr = new MediaRecorder(stream);
+    mediaRecorderRef = mr;
+    mr.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunksAudioGravado.push(e.data); };
+    mr.onstop = () => {
+      try { stream.getTracks().forEach(tr => tr.stop()); } catch {}
+      try { recLocal?.stop(); } catch {}
+      const perguntaFinal = textoReconhecido || (document.getElementById("pergunta")?.value || "").trim() || "A matéria";
+      perguntar(perguntaFinal);
+    };
+    mr.start();
+  } catch {
+    setTimeout(() => {
+      gravandoAudioAtivo = false;
+      btnAudio?.classList.remove("gravando-audio");
+      document.getElementById("painelVozGemini")?.classList.remove("ativo");
+      try { recLocal?.stop(); } catch {}
+      const perguntaFinal = textoReconhecido || (document.getElementById("pergunta")?.value || "").trim() || "A matéria";
+      perguntar(perguntaFinal);
+    }, 3000);
+  }
+}
+
+function falarTexto() {
+  if (!ultimoTexto || !("speechSynthesis" in window)) return;
+  pararFala();
+  const idToken = ++falaIdAtual;
+  const textoLimpo = String(ultimoTexto).replace(/[=•●✦▶→]+/g, " ").replace(/\s+/g, " ").trim();
+  const partesBrutas = textoLimpo.match(/[^.!?]+[.!?]?/g) || [textoLimpo];
+  const blocos = [];
+  let acum = "";
+  for (const frase of partesBrutas) {
+    const f = frase.trim();
+    if (!f) continue;
+    if ((acum + " " + f).length <= 185) {
+      acum = acum ? `${acum} ${f}` : f;
+    } else {
+      if (acum) blocos.push(acum);
+      acum = f;
+    }
+  }
+  if (acum) blocos.push(acum);
+  filaFrasesVoz = blocos.slice(0, 12);
+
+  function falarProximoBloco() {
+    if (idToken !== falaIdAtual || document.hidden || !filaFrasesVoz.length) return;
+    const trecho = filaFrasesVoz.shift();
+    const u = new SpeechSynthesisUtterance(trecho);
+    u.lang = langAtual;
+    u.rate = 0.98;
+    u.pitch = 1.0;
+    u.onend = () => { if (idToken === falaIdAtual && filaFrasesVoz.length) setTimeout(falarProximoBloco, 90); };
+    u.onerror = () => { if (idToken === falaIdAtual && filaFrasesVoz.length) setTimeout(falarProximoBloco, 120); };
+    try { window.speechSynthesis.speak(u); } catch {}
+  }
+  setTimeout(falarProximoBloco, 60);
+}
+
+function capturarTelaEResumirMateria() {
+  if (!verificarInternetObrigatoria()) return;
+  const temaBase = ultimoTemaAtual || disciplinaAtiva || "Conteúdo Escolar";
+  const resumoTela = montarTextoDetalhado(
+    `Resumo da Captura de Tela — ${temaBase}`,
+    [
+      `Definição resumida e clara de ${temaBase}: este tema organiza-se em torno do seu conceito essencial, das suas características ou estados principais e das suas aplicações práticas.`,
+      ultimoTexto
+        ? `Síntese direta do conteúdo ativo: ${ultimoTexto.slice(0, 520).replace(/\s+/g, " ").trim()}...`
+        : `Para dominar ${temaBase}, identifica primeiro a definição exata, separa os elementos principais e aplica o assunto num exemplo concreto.`
+    ],
+    [
+      "REVISÃO DIRETA:\n• 1. Fixa a definição central.\n• 2. Identifica os estados, tipos ou etapas.\n• 3. Aplica num exemplo prático."
+    ]
+  );
+  exibirNoChat(`Resumo da captura: ${temaBase}`, resumoTela, temaBase);
+}
+
+function acionarPastaMemoriaTelefone() {
+  if (!verificarInternetObrigatoria()) return;
+  document.getElementById("inputImagemDisciplinaMemoria")?.click();
+}
+
+function processarImagemDisciplinaMemoria(event) {
+  const file = event?.target?.files?.[0];
+  if (!file) return;
+  const nomeBase = String(file.name || "Disciplina").replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").trim() || "Disciplina";
+  const detalheDisciplina = montarTextoDetalhado(
+    `Disciplina Detalhada: ${nomeBase}`,
+    [
+      `Selecionaste o ficheiro '${file.name}' na pasta da memória do telefone, ligado a '${nomeBase}'.`,
+      `Em '${nomeBase}', a compreensão completa passa por definir com exatidão os conceitos fundamentais, observar os estados ou classificações do tema e aplicar o conhecimento em situações práticas e exercícios.`
+    ],
+    [
+      `DETALHAMENTO DE ${nomeBase.toUpperCase()}:\n• Ficheiro carregado: ${file.name}\n• Foco de estudo: Definição, propriedades/estados e exemplos práticos.`
+    ]
+  );
+  exibirNoChat(`Disciplina: ${nomeBase}`, detalheDisciplina, nomeBase);
+  event.target.value = "";
+}
+
+function fecharCameraLeitorQR() {
+  if (streamCameraQR) { try { streamCameraQR.getTracks().forEach(t => t.stop()); } catch {} streamCameraQR = null; }
+  const vid = document.getElementById("videoLeitorQR");
+  if (vid) vid.srcObject = null;
+  document.getElementById("caixaCameraLeitor")?.classList.remove("ativa");
+}
+
+async function abrirCameraLeitorQR() {
+  if (!verificarInternetObrigatoria()) return;
+  const caixa = document.getElementById("caixaCameraLeitor");
+  const vid = document.getElementById("videoLeitorQR");
+  const statusEl = document.getElementById("statusLeitorQR");
+  caixa?.classList.add("ativa");
+  if (!navigator.mediaDevices?.getUserMedia) {
+    if (statusEl) statusEl.textContent = "Câmera indisponível neste navegador.";
+    return;
+  }
+  try {
+    streamCameraQR = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+    if (vid) { vid.srcObject = streamCameraQR; await vid.play().catch(() => {}); }
+    if (statusEl) statusEl.textContent = "Câmera ativa.";
+  } catch {
+    if (statusEl) statusEl.textContent = "Permissão de câmera negada ou indisponível.";
+  }
+}
+
+function capturarPrintDaCameraEResumir() {
+  const vid = document.getElementById("videoLeitorQR");
+  if (!vid || !streamCameraQR || !vid.videoWidth) return;
+  const c = document.createElement("canvas");
+  c.width = vid.videoWidth; c.height = vid.videoHeight;
+  c.getContext("2d").drawImage(vid, 0, 0, c.width, c.height);
+  const disc = disciplinaAtiva || "Disciplina";
+  const texto = montarTextoDetalhado(
+    `Disciplina Capturada: ${disc}`,
+    [
+      `A imagem da disciplina (${disc}) foi capturada com resolução ${c.width}×${c.height} px.`,
+      `Em ${disc}, observar os conceitos, os estados ou classificações e os exemplos práticos consolida a aprendizagem de forma segura.`
+    ],
+    [`ESTUDO DE ${disc.toUpperCase()}:\n• Revê a definição principal, os exemplos e resolve exercícios do tema.`]
+  );
+  exibirNoChat(`Captura de ${disc}`, texto, disc);
+}
+
+function verMaisMateriaAtual() {
+  if (!ultimoTemaAtual) return;
+  nivelDetalheExtra++;
+  const temaBase = ultimoTemaAtual;
+  const textoExpandido = montarTextoDetalhado(
+    `${temaBase} (Aprofundamento ${nivelDetalheExtra})`,
+    [
+      `Aprofundamento sobre ${temaBase}: examinar as relações entre os conceitos, os diferentes estados ou cenários de aplicação e os casos particulares reforça o domínio completo do assunto.`,
+      `Ao consolidar ${temaBase}, liga cada definição à sua aplicação prática e formula exemplos claros para fixar o conteúdo sem falhas.`
+    ],
+    [
+      `FIXAÇÃO RÁPIDA:\n• Resume ${temaBase} em termos precisos, identifica os seus estados ou partes e aplica num exemplo real.`
+    ]
+  );
+  exibirNoChat(ultimoTituloConsulta || temaBase, textoExpandido, temaBase);
+}
+
+function exibirNoChat(tituloConsulta, textoFinal, temaBase) {
+  fecharCameraLeitorQR();
+  fecharCfg();
+  document.getElementById("boasVindas").style.display = "none";
+  document.getElementById("balaoProcessando").style.display = "none";
+  const balaoUser = document.getElementById("balaoEnviado");
+  balaoUser.textContent = tituloConsulta;
+  balaoUser.style.display = "block";
+
+  const temaLimpo = temaBase || extrairTemaLimpo(tituloConsulta) || tituloConsulta;
+  ultimoTituloConsulta = tituloConsulta;
+  ultimoTemaAtual = temaLimpo;
+  ultimoTexto = textoFinal;
+
+  const txtNav = document.getElementById("txtNavs");
+  if (txtNav) txtNav.textContent = temaLimpo;
+
+  document.getElementById("respostaBox").innerHTML = `
+    <div class="resposta-limpa-tela">
+      <div class="barra-topo-leitura">
+        <span class="meta-leitura">${escaparHTML(temaLimpo)}</span>
+        <div class="acoes-voz-grupo">
+          <button type="button" class="btn-voz" onclick="falarTexto()">🔊 Ouvir</button>
+          <button type="button" class="btn-calado" onclick="pararFala()">🔇 Silenciar</button>
+          <button type="button" class="btn-ver-mais" onclick="verMaisMateriaAtual()">➕ Ver mais</button>
+        </div>
+      </div>
+      <div class="texto-puro-leitura">${escaparHTML(textoFinal)}</div>
+      <div class="acoes-like">
+        <button type="button" class="btn-like" onclick="this.classList.toggle('ativo')">👍 Útil</button>
+        <button type="button" class="btn-like" onclick="this.classList.toggle('ativo-neg')">👎 Mais detalhe</button>
+      </div>
+    </div>
+  `;
+  const centro = document.getElementById("centroChat");
+  if (centro) centro.scrollTop = 0;
+}
+
+async function perguntar(forcarTexto) {
+  if (!verificarInternetObrigatoria()) return;
+  if (periodoBloqueadoPorPrazo()) { direcionarPayPayAOAfrica(7, "PayPay AO África Semanal"); return; }
+  resetarContagemInatividadeChat();
+  pararFala();
+
+  const input = document.getElementById("pergunta");
+  const q = String(forcarTexto || input.value || "").trim();
+  if (!q) return;
+
+  if (!ehPerguntaPorQueDeuIsso(q)) nivelDetalheExtra = 0;
+  const temaLimpo = extrairTemaLimpo(q) || q;
+
+  document.getElementById("boasVindas").style.display = "none";
+  document.getElementById("respostaBox").innerHTML = "";
+  const balaoUser = document.getElementById("balaoEnviado");
+  balaoUser.textContent = q;
+  balaoUser.style.display = "block";
+  if (!forcarTexto) input.value = "";
+
+  const balaoProc = document.getElementById("balaoProcessando");
+  balaoProc.style.display = "inline-flex";
+  document.getElementById("textoProcessando").textContent = `A pesquisar ${temaLimpo}...`;
+
+  const textoFinal = await buscarRespostaCompleta(q);
+  exibirNoChat(q, textoFinal, temaLimpo);
+}
+
+function desenharSerieDetalhada(canvasId, serie, cor) {
+  const c = document.getElementById(canvasId);
+  if (!c) return;
+  const ctx = c.getContext("2d");
+  const w = c.width, h = c.height;
+  ctx.clearRect(0, 0, w, h);
+
+  ctx.strokeStyle = "rgba(148, 163, 184, 0.12)";
+  ctx.lineWidth = 1;
+  for (let gx = 12; gx < w; gx += 44) {
+    ctx.beginPath(); ctx.moveTo(gx, 8); ctx.lineTo(gx, h - 8); ctx.stroke();
+  }
+  for (let gy = 20; gy < h - 8; gy += 28) {
+    ctx.beginPath(); ctx.moveTo(8, gy); ctx.lineTo(w - 8, gy); ctx.stroke();
+  }
+
+  const pts = [];
+  const step = (w - 20) / (serie.length - 1);
+  serie.forEach((v, idx) => {
+    const x = 10 + idx * step;
+    const y = h - 12 - ((Math.max(5, Math.min(96, v)) / 100) * (h - 24));
+    pts.push({ x, y });
+  });
+
+  ctx.beginPath();
+  pts.forEach((p, idx) => { if (idx === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
+  ctx.lineTo(pts[pts.length - 1].x, h - 10);
+  ctx.lineTo(pts[0].x, h - 10);
+  ctx.closePath();
+  ctx.fillStyle = `${cor}28`;
+  ctx.fill();
+
+  ctx.beginPath();
+  pts.forEach((p, idx) => { if (idx === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
+  ctx.strokeStyle = cor;
+  ctx.lineWidth = 3;
+  ctx.lineJoin = "round";
+  ctx.stroke();
+}
+
+function atualizarGraficosDetalhados() {
+  const procVal = Math.max(18, Math.min(94, Math.round(42 + (Math.random() - 0.5) * 12)));
+  const cpuVal = Math.max(20, Math.min(94, Math.round(48 + (Math.random() - 0.5) * 14)));
+  const netVal = navigator.onLine ? Math.max(60, Math.min(98, Math.round(86 + (Math.random() - 0.5) * 8))) : 6;
+  serieProc.push(procVal); if (serieProc.length > 40) serieProc.shift();
+  serieCpu.push(cpuVal); if (serieCpu.length > 40) serieCpu.shift();
+  serieNet.push(netVal); if (serieNet.length > 40) serieNet.shift();
+  document.getElementById("detValProc").textContent = `${procVal}%`;
+  document.getElementById("detValCpu").textContent = `${cpuVal}%`;
+  document.getElementById("detValNet").textContent = navigator.onLine ? "ONLINE" : "OFF";
+  document.getElementById("resumoEstadoGrafico").innerHTML = `• <strong>Internet:</strong> ${navigator.onLine ? "ONLINE" : "OFF"} (${pingAtualMs}ms)`;
+  desenharSerieDetalhada("canvasDetProc", serieProc, "#38bdf8");
+  desenharSerieDetalhada("canvasDetCpu", serieCpu, "#c084fc");
+  desenharSerieDetalhada("canvasDetNet", serieNet, "#22c55e");
+}
+
+setInterval(() => { if (document.getElementById("telaGrafico").classList.contains("ativa")) atualizarGraficosDetalhados(); }, 1100);
+function abrirTelaGrafico() { document.getElementById("telaGrafico").classList.add("ativa"); atualizarGraficosDetalhados(); }
+function fecharTelaGrafico() { document.getElementById("telaGrafico").classList.remove("ativa"); }
+
+(function iniciarApp() {
+  atualizarContadorNavs();
+  checarRede();
+  setInterval(checarRede, 15000);
+  if (!verificarInternetObrigatoria()) return;
+  obterInicioTeste6DiasMs();
+  if (!nomeCompletoUsuario) {
+    document.getElementById("telaBoasVindasNome").classList.add("ativa");
+  } else {
+    document.getElementById("inicio").classList.add("ativa");
+    iniciarAnimacaoInicio();
+    atualizarSaudacaoComNome();
+  }
+})();
+</script>
+</body>
+</html>
